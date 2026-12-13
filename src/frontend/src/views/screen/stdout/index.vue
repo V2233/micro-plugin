@@ -1,11 +1,18 @@
 <template>
-  <el-card class="log_box" :body-style="{ height: '100%' }">
-    <Terminal class="terminal" ref="termRef" @press-enter="onEnter">
-      <template #header-left>
-        <el-button size="small" style="margin-right: auto">实时输出</el-button>
-      </template>
-    </Terminal>
-  </el-card>
+  <div class="stdout-page">
+    <PageTitle title="输出流" subtitle="查看 Bot 实时标准输出，并可直接发送命令" />
+
+    <el-card
+      class="log_box"
+      :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
+    >
+      <Terminal class="terminal" ref="termRef" @press-enter="onEnter">
+        <template #header-left>
+          <el-button size="small" style="margin-right: auto">实时输出</el-button>
+        </template>
+      </Terminal>
+    </el-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -75,9 +82,24 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.log_box {
-  position: relative;
+.stdout-page {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
+  min-height: 0;
+}
+
+.log_box {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.terminal {
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
 }
 </style>

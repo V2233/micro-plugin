@@ -1,4 +1,6 @@
 <template>
+  <PageTitle title="协议配置" subtitle="配置 Stdin 与 OneBot 11 协议参数" />
+
   <el-card>
     <div style="width: 100%; display: flex">
       <el-button type="primary" style="margin-left: auto" @click="saveCfg">保存配置</el-button>

@@ -1,0 +1,369 @@
+/**
+ * Material You 主题
+ * 仅在 html.material-you 下生效，不影响经典 Micro UI
+ */
+
+html.material-you {
+  // Material 3 基础色板（浅色）
+  --md-primary: #6750a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #eaddff;
+  --md-on-primary-container: #21005d;
+  --md-secondary-container: #e8def8;
+  --md-on-secondary-container: #1d192b;
+  --md-surface: #fef7ff;
+  --md-surface-container-low: #f7f2fa;
+  --md-surface-container: #f3edf7;
+  --md-surface-container-high: #ece6f0;
+  --md-surface-container-highest: #e6e0e9;
+  --md-on-surface: #1d1b20;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+
+  // Element Plus 主题变量
+  --el-color-primary: var(--md-primary);
+  --el-color-primary-light-3: #8b74bd;
+  --el-color-primary-light-5: #a992d1;
+  --el-color-primary-light-7: #c8b6e5;
+  --el-color-primary-light-8: #d7c9ec;
+  --el-color-primary-light-9: var(--md-primary-container);
+  --el-color-primary-dark-2: #523f84;
+
+  --el-bg-color: var(--md-surface);
+  --el-bg-color-page: var(--md-surface);
+  --el-bg-color-overlay: var(--md-surface-container);
+  --el-text-color-primary: var(--md-on-surface);
+  --el-text-color-regular: var(--md-on-surface-variant);
+  --el-text-color-secondary: var(--md-on-surface-variant);
+  --el-border-color: var(--md-outline-variant);
+  --el-border-color-light: var(--md-outline-variant);
+  --el-border-color-lighter: var(--md-surface-container-high);
+  --el-fill-color: var(--md-surface-container-high);
+  --el-fill-color-light: var(--md-surface-container);
+  --el-fill-color-lighter: var(--md-surface-container-low);
+  --el-fill-color-blank: var(--md-surface);
+  --el-mask-color: rgba(0, 0, 0, 0.32);
+
+  --el-border-radius-base: 12px;
+  --el-border-radius-small: 8px;
+  --el-border-radius-round: 999px;
+  --el-box-shadow-light: none;
+  --el-box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+
+  body {
+    background: var(--md-surface) !important;
+    color: var(--md-on-surface);
+  }
+
+  // 侧边栏 Logo
+  .logo {
+    height: 64px !important;
+    padding: 0 20px !important;
+    justify-content: flex-start !important;
+
+    p {
+      font-size: 18px !important;
+      font-weight: 600;
+      color: var(--md-on-surface);
+      letter-spacing: 0.2px;
+    }
+  }
+
+  // 卡片：Material 3 filled card
+  .el-card {
+    background: var(--md-surface-container) !important;
+    border: none !important;
+    border-radius: 24px !important;
+    box-shadow: none !important;
+
+    &:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .el-card__header {
+      border-bottom: 1px solid var(--md-outline-variant);
+      padding: 16px 20px;
+    }
+  }
+
+  // 按钮：胶囊形，主按钮为填充色
+  .el-button {
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    background: var(--md-surface-container-high) !important;
+    border: 1px solid transparent !important;
+    color: var(--md-on-surface) !important;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+      background: var(--md-surface-container-highest) !important;
+      color: var(--md-on-surface) !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    &:active {
+      transform: none !important;
+    }
+
+    &.el-button--primary {
+      background: var(--md-primary) !important;
+      color: var(--md-on-primary) !important;
+
+      &:hover,
+      &:focus {
+        background: var(--md-primary) !important;
+        color: var(--md-on-primary) !important;
+        filter: brightness(1.06);
+      }
+    }
+
+    &.is-text,
+    &.is-link {
+      background: transparent !important;
+      color: var(--md-primary) !important;
+      border: none !important;
+    }
+
+    &.is-circle {
+      border-radius: 50% !important;
+    }
+  }
+
+  // 输入类控件：filled field
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-cascader__wrapper,
+  .el-textarea__inner {
+    background: var(--md-surface-container-high) !important;
+    border: none !important;
+    border-bottom: 1px solid var(--md-outline) !important;
+    border-radius: 12px 12px 4px 4px !important;
+    box-shadow: none !important;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: var(--md-surface-container-highest) !important;
+      box-shadow: none !important;
+    }
+
+    &.is-focus,
+    &.is-focused {
+      box-shadow: 0 0 0 2px var(--md-primary-container) !important;
+      border-bottom-color: var(--md-primary) !important;
+    }
+  }
+
+  .el-input__inner,
+  .el-textarea__inner {
+    color: var(--md-on-surface);
+  }
+
+  .el-input__inner::placeholder,
+  .el-textarea__inner::placeholder {
+    color: var(--md-on-surface-variant);
+  }
+
+  // 下拉、弹层
+  .el-select-dropdown,
+  .el-cascader-dropdown,
+  .el-dropdown-menu,
+  .el-popover,
+  .el-picker-panel,
+  .el-color-picker__panel {
+    background: var(--md-surface-container) !important;
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16) !important;
+  }
+
+  .el-select-dropdown__item,
+  .el-dropdown-menu__item {
+    border-radius: 10px;
+    margin: 2px 6px;
+
+    &.is-selected,
+    &.selected,
+    &:hover {
+      background: var(--md-secondary-container) !important;
+      color: var(--md-on-secondary-container) !important;
+    }
+  }
+
+  // 菜单：M3 navigation drawer 风格
+  .el-menu {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+
+    .el-menu-item,
+    .el-sub-menu__title {
+      height: 48px;
+      margin: 4px 12px;
+      border-radius: 999px;
+      color: var(--md-on-surface-variant);
+      font-weight: 500;
+
+      &:hover {
+        background: var(--md-surface-container-high) !important;
+        transform: none !important;
+      }
+
+      &.is-active {
+        background: var(--md-secondary-container) !important;
+        color: var(--md-on-secondary-container) !important;
+      }
+    }
+
+    .el-sub-menu__content {
+      background: transparent !important;
+      border: none !important;
+
+      .el-menu-item {
+        background: transparent !important;
+
+        &.is-active {
+          background: var(--md-secondary-container) !important;
+        }
+      }
+    }
+  }
+
+  // 标签页
+  .el-tabs__nav-wrap,
+  .el-tabs__content {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .el-tabs__item {
+    border-radius: 999px;
+    color: var(--md-on-surface-variant);
+
+    &:hover {
+      background: var(--md-surface-container-high);
+    }
+
+    &.is-active {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+  }
+
+  // 表格
+  .el-table {
+    --el-table-bg-color: transparent;
+    --el-table-tr-bg-color: transparent;
+    --el-table-header-bg-color: var(--md-surface-container-high);
+    --el-table-border-color: var(--md-outline-variant);
+    --el-table-row-hover-bg-color: var(--md-surface-container-high);
+    --el-table-text-color: var(--md-on-surface);
+    --el-table-header-text-color: var(--md-on-surface-variant);
+
+    background: transparent !important;
+
+    th.el-table__cell {
+      font-weight: 600;
+    }
+
+    .el-table__inner-wrapper::before {
+      display: none;
+    }
+  }
+
+  // 对话框、抽屉
+  .el-dialog,
+  .el-drawer {
+    background: var(--md-surface-container-high) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .el-dialog__header,
+  .el-dialog__footer {
+    border: none !important;
+  }
+
+  // 标签
+  .el-tag {
+    background: var(--md-secondary-container) !important;
+    color: var(--md-on-secondary-container) !important;
+    border: none !important;
+
+    &:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // 分页
+  .el-pagination {
+    --el-pagination-bg-color: transparent;
+    --el-pagination-button-bg-color: var(--md-surface-container-high);
+    --el-pagination-hover-color: var(--md-primary);
+  }
+
+  // 分割线
+  .el-divider {
+    border-color: var(--md-outline-variant) !important;
+  }
+
+  // 滚动条
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--md-outline-variant);
+  }
+
+  .el-scrollbar__thumb {
+    background-color: var(--md-outline-variant) !important;
+  }
+}
+
+// Material You 深色模式
+html.material-you.dark {
+  --md-primary: #d0bcff;
+  --md-on-primary: #381e72;
+  --md-primary-container: #4f378b;
+  --md-on-primary-container: #eaddff;
+  --md-secondary-container: #4a4458;
+  --md-on-secondary-container: #e8def8;
+  --md-surface: #141218;
+  --md-surface-container-low: #1d1b20;
+  --md-surface-container: #211f26;
+  --md-surface-container-high: #2b2930;
+  --md-surface-container-highest: #36343b;
+  --md-on-surface: #e6e0e9;
+  --md-on-surface-variant: #cac4d0;
+  --md-outline: #938f99;
+  --md-outline-variant: #49454f;
+
+  --el-color-primary: var(--md-primary);
+  --el-color-primary-light-3: #b9a3e6;
+  --el-color-primary-light-5: #a78edb;
+  --el-color-primary-light-7: #7a63ad;
+  --el-color-primary-light-8: #5f4a8f;
+  --el-color-primary-light-9: var(--md-primary-container);
+  --el-color-primary-dark-2: #e0d2ff;
+
+  --el-bg-color: var(--md-surface);
+  --el-bg-color-page: var(--md-surface);
+  --el-bg-color-overlay: var(--md-surface-container);
+  --el-text-color-primary: var(--md-on-surface);
+  --el-text-color-regular: var(--md-on-surface-variant);
+  --el-border-color: var(--md-outline-variant);
+  --el-border-color-light: var(--md-outline-variant);
+  --el-fill-color: var(--md-surface-container-high);
+  --el-fill-color-light: var(--md-surface-container);
+  --el-fill-color-blank: var(--md-surface);
+
+  body {
+    opacity: 1 !important;
+    background: var(--md-surface) !important;
+  }
+}

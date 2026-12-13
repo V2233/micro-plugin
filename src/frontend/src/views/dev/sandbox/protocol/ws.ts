@@ -14,6 +14,7 @@ export default class Onebot {
   msgQueue: any[];
   res: Res | null;
   heartbeat_id: NodeJS.Timeout | null;
+  manualClose: boolean;
   constructor(public protocolUrl = '/onebot/v11/ws') {
     const originUrl = new URL(userStore.originAddress);
     const customAddress = devStore[devStore.curAdapter].settings.ws_forward_address;
@@ -24,9 +25,24 @@ export default class Onebot {
     this.msgQueue = [];
     this.res = null;
     this.heartbeat_id = null;
+    this.manualClose = false;
+  }
+
+  /**
+   * 主动关闭连接（离开沙箱时调用，不提示断线）
+   */
+  close() {
+    this.manualClose = true;
+    if (this.heartbeat_id) {
+      clearInterval(this.heartbeat_id);
+      this.heartbeat_id = null;
+    }
+    this.bot?.close();
+    this.bot = null;
   }
 
   connect(uin: number) {
+    this.manualClose = false;
     this.bot = new WebSocket(this.url);
     this.bot.addEventListener('open', e => {
       this.bot?.send(JSON.stringify(Events.lifecycle('connect')));
@@ -133,10 +149,16 @@ export default class Onebot {
 
     this.bot.addEventListener('close', e => {
       console.log('ws服务端关闭！' + JSON.stringify(e));
-      ElMessage.warning('监听到ws连接断开，可刷新页面重连');
       if (this.heartbeat_id) {
         clearInterval(this.heartbeat_id);
+        this.heartbeat_id = null;
       }
+      // 主动离开沙箱导致的关闭不提示
+      if (this.manualClose) {
+        this.manualClose = false;
+        return;
+      }
+      ElMessage.warning('监听到ws连接断开，可刷新页面重连');
     });
 
     this.bot.addEventListener('error', async e => {

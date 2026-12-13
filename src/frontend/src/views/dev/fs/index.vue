@@ -1,12 +1,16 @@
 <template>
-  <!-- 表格视图 -->
-  <el-card
-    v-show="scene == 0"
-    class="box-card"
-    ref="cardRef"
-    :body-style="{ height: '100%', flex: 1, display: 'flex', flexDirection: 'column' }"
-  >
-    <!-- 路径搜索栏 -->
+  <div class="fs-page">
+    <PageTitle title="文件" subtitle="浏览、搜索并管理服务器上的文件与目录" />
+
+    <div class="fs-body">
+      <!-- 表格视图 -->
+      <el-card
+        v-show="scene == 0"
+        class="box-card"
+        ref="cardRef"
+        :body-style="{ height: '100%', flex: 1, display: 'flex', flexDirection: 'column' }"
+      >
+        <!-- 路径搜索栏 -->
     <div class="search_bar">
       <!-- 左侧 -->
       <div style="width: 100%; margin-right: 10px">
@@ -178,10 +182,12 @@
     </el-table>
   </el-card>
 
-  <el-card v-show="scene == 1">
-    <el-button style="margin-bottom: 5px" @click="scene = 0"> 返回 </el-button>
-    <Editor :code="fileContent" :ext="ext" @getCode="saveFile" />
-  </el-card>
+      <el-card v-show="scene == 1" class="editor-card">
+        <el-button style="margin-bottom: 5px" @click="scene = 0"> 返回 </el-button>
+        <Editor :code="fileContent" :ext="ext" @getCode="saveFile" />
+      </el-card>
+    </div>
+  </div>
 
   <!-- 已废弃 -->
   <!-- <el-card v-if="scene == 2">
@@ -957,6 +963,24 @@ onMounted(() => {
 
 <style scoped lang="scss">
 @use '@/assets/font-icon/iconfont.css' as *;
+
+.fs-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.fs-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.fs-body > .el-card {
+  height: 100%;
+}
 
 .box-card {
   height: 100%;

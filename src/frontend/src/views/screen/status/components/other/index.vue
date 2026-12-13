@@ -1,70 +1,64 @@
 <template>
-  <DashboardCard title="其它信息">
-    <template #content>
-      <div class="data_box">
-        <div class="info_box">
-          <div class="info" v-for="(item, index) in otherData" :key="index">
-            <span class="title">{{ item.first }}</span>
-            ：
-            <span v-if="item.first != '环境版本'" class="detail">
-              {{ item.tail }}
-            </span>
-            <span v-else class="detail">
-              <span>node:{{ item.tail.node }} & git:{{ item.tail.git }}</span>
-              <!-- <p>v8:{{ item.tail.v8 }}</p> -->
-            </span>
-          </div>
-
-          <div class="info" v-for="(item, index) in networkData" :key="index">
-            <span class="title">网络状态</span>
-            ：
-            <span class="detail">
-              <span> {{ item.iface }} 进：{{ item.rx_bytes }}/ 出：{{ item.tx_bytes }} </span>
-            </span>
-          </div>
-        </div>
+  <StatCard title="系统信息">
+    <div class="info-list">
+      <div class="info-item" v-for="(item, index) in otherData" :key="`other-${index}`">
+        <span class="label">{{ item.first }}</span>
+        <span class="value" :title="formatTail(item.tail)">{{ formatTail(item.tail) }}</span>
       </div>
-    </template>
-  </DashboardCard>
+
+      <div class="info-item" v-for="(item, index) in networkData" :key="`net-${index}`">
+        <span class="label">网络 · {{ item.iface }}</span>
+        <span class="value">↓ {{ item.rx_bytes }} / ↑ {{ item.tx_bytes }}</span>
+      </div>
+    </div>
+  </StatCard>
 </template>
 
 <script setup lang="ts">
-import DashboardCard from '@/components/dashboard/index.vue';
+import StatCard from '../stat-card/index.vue';
 
 defineProps(['otherData', 'networkData']);
+
+const formatTail = (tail: any) => {
+  if (tail && typeof tail === 'object') {
+    return [tail.node ? `node ${tail.node}` : '', tail.git ? `git ${tail.git}` : '']
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return String(tail ?? '-');
+};
 </script>
 
 <style scoped lang="scss">
-.data_box {
-  position: relative;
-  height: 100%;
-  font-size: 24px;
-  color: white;
+.info-list {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  .info_box {
-    // border: 2px solid red;
-    position: relative;
-    // background: url(../../images/contrast-bg.png) no-repeat;
-    width: 100%;
-    height: 100%;
-    background-size: 100% 100%;
-    // opacity: 0.3;
-    padding: 20px;
-    .info {
-      margin-bottom: 10px;
-      .title {
-        font-size: 20px;
-      }
-      .detail {
-        font-size: 18px;
-        p {
-          margin-top: 10px;
-          margin-left: 110px;
-        }
-      }
-    }
+  flex-direction: column;
+}
+
+.info-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+
+  & + .info-item {
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  .label {
+    flex-shrink: 0;
+    color: var(--el-text-color-regular);
+  }
+
+  .value {
+    text-align: right;
+    color: var(--el-text-color-primary);
+    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 </style>

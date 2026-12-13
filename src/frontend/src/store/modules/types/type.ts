@@ -98,6 +98,8 @@ export interface SettingState {
   refresh: boolean;
   /** 主题模式 */
   theme: 'light' | 'dark';
+  /** 主题色，空字符串表示使用默认主题色 */
+  themeColor: string;
   /** 全局终端配置 */
   globalTerminal: {
     /** 是否正在渲染 */

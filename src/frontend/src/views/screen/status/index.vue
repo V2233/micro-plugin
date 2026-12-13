@@ -1,334 +1,163 @@
 <template>
-  <div class="container" ref="screenContainer">
-    <Bg style="position: fixed; z-index: -5; top: -20px; left: -20px" />
-    <div class="screen_box">
-      <div class="screen" ref="screen">
-        <div class="bottom">
-          <div class="left">
-            <TopLeft class="top_left" />
-            <Cpu class="cpu" :cpuData="stateData.cpuInfo" />
-            <Ram class="ram" :ramData="stateData.ramInfo" />
-            <Gpu class="gpu" v-if="stateData.gpuInfo" :gpuData="stateData.gpuInfo" />
-            <Rank class="rank" @update-state="switchUpdateState" />
-          </div>
-          <div class="center">
-            <TopCenter class="top_center" />
-            <Main class="map" />
-            <Line class="line" />
-          </div>
-          <div class="right">
-            <TopRight class="top_right" @full-screen="toggleFullScreen(screenContainer)" />
-            <Disk class="disk" :diskSize="stateData.diskSizeInfo" :swapData="stateData.swapInfo" />
-            <Heap class="heap" :nodeData="stateData.nodeInfo" />
-            <Other
-              class="other"
-              :otherData="stateData.otherInfo"
-              :networkData="stateData.networkInfo"
-            />
-          </div>
-        </div>
+  <div class="status-page" ref="pageRef">
+    <div class="page-head">
+      <div class="head-info">
+        <div class="page-title">运行状态</div>
+        <div class="page-subtitle">系统与 Bot 实时运行信息</div>
+      </div>
+      <div class="head-actions">
+        <span class="clock">{{ clock }}</span>
+        <el-button icon="Refresh" :loading="panelStore.refreshing" @click="refresh">刷新</el-button>
+        <el-button icon="FullScreen" @click="toggleFullScreen">全屏</el-button>
       </div>
     </div>
+
+    <div class="stat-grid" v-loading="loading">
+      <Cpu v-if="stateData.cpuInfo" :cpuData="stateData.cpuInfo" />
+      <Ram v-if="stateData.ramInfo" :ramData="stateData.ramInfo" />
+      <Gpu v-if="stateData.gpuInfo" :gpuData="stateData.gpuInfo" />
+      <Disk
+        v-if="stateData.diskSizeInfo"
+        :diskSize="stateData.diskSizeInfo"
+        :swapData="stateData.swapInfo"
+      />
+      <Heap v-if="stateData.nodeInfo" :nodeData="stateData.nodeInfo" />
+      <Other
+        v-if="stateData.otherInfo"
+        :otherData="stateData.otherInfo"
+        :networkData="stateData.networkInfo || []"
+      />
+    </div>
+
+    <div class="wide-grid">
+      <Line />
+      <Rank />
+    </div>
+
+    <Main class="message-block" />
   </div>
 </template>
 
 <script setup lang="ts">
-import Bg from './bg.vue';
-import TopCenter from './components/top-center/index.vue';
-import TopLeft from './components/top-left/index.vue';
-import TopRight from './components/top-right/index.vue';
 import Cpu from './components/cpu/index.vue';
-import Gpu from './components/gpu/index.vue';
 import Ram from './components/ram/index.vue';
+import Gpu from './components/gpu/index.vue';
 import Disk from './components/disk/index.vue';
 import Heap from './components/heap/index.vue';
 import Other from './components/other/index.vue';
-import Main from './components/main/index.vue';
 import Line from './components/line/index.vue';
 import Rank from './components/rank/index.vue';
+import Main from './components/main/index.vue';
 
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { reqStstus } from '@/api/screen/index';
-import useScreenstore from '@/store/modules/screen';
+import moment from 'moment';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import usePanelStore from '@/store/modules/panel';
 
-const screenStore = useScreenstore();
+const panelStore = usePanelStore();
 
-// 获取大屏dom
-let screen = ref();
-let screenContainer = ref();
+const pageRef = ref<HTMLElement>();
+const clock = ref(moment().format('YYYY-MM-DD HH:mm:ss'));
 
-let timeId = ref<any>();
+const stateData = computed(() => panelStore.statusData || {});
+const loading = computed(() => !stateData.value.cpuInfo);
 
-let stateData = ref<any>([]);
+let clockId: any;
 
-const resizeObserver = ref();
+const refresh = () => {
+  panelStore.requestStatus();
+};
+
+const toggleFullScreen = () => {
+  if (!document.fullscreenElement) {
+    pageRef.value?.requestFullscreen?.().catch(err => {
+      console.error('全屏请求失败:', err);
+    });
+  } else {
+    document.exitFullscreen?.();
+  }
+};
 
 onMounted(() => {
-  changeSize();
-  resizeObserver.value = new ResizeObserver(() => {
-    changeSize();
-  });
-  if (screenContainer.value) {
-    resizeObserver.value.observe(screenContainer.value);
+  // 页面数据全部来自面板 WebSocket，连接由布局统一建立
+  panelStore.connect();
+  if (!stateData.value.cpuInfo) {
+    panelStore.requestStatus();
   }
 
-  getStatus();
+  clockId = setInterval(() => {
+    clock.value = moment().format('YYYY-MM-DD HH:mm:ss');
+  }, 1000);
 });
 
-const getStatus = async () => {
-  let res: any = await reqStstus();
-  if (res.code == 200) {
-    if (stateData.value.length == 0) {
-      const envEditionData = res.data.otherInfo.find((item: any) => item.first == '环境版本');
-      if (envEditionData) {
-        if (envEditionData.tail.platform !== 'win32') {
-          screenStore.settings.isAutoUpdated = true;
-          screenStore.settings.updateInterval = 1;
-          setTimeout(() => {
-            switchUpdateState(true);
-          }, screenStore.settings.updateInterval * 1000);
-        }
-      }
-    }
-    stateData.value = res.data;
-    // console.log(res.data)
-  }
-};
-
-const switchUpdateState = (isOpen: boolean) => {
-  // console.log(isOpen)
-  timeId.value && clearInterval(timeId.value);
-  if (isOpen) {
-    getStatus();
-    timeId.value = setInterval(() => {
-      getStatus();
-    }, screenStore.settings.updateInterval * 1000);
-  }
-};
-
-/**
- * 全屏模式
- * @returns
- */
-const toggleFullScreen = (elem: HTMLElement) => {
-  // 检查传入的元素是否存在
-  if (!elem) {
-    console.error('需要传入一个元素');
-    return;
-  }
-  // 检查该元素是否已经是全屏状态
-  if (!document.fullscreenElement) {
-    // 如果不是全屏，尝试进入全屏
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(err => {
-        console.error('全屏请求失败:', err);
-      });
-    } else {
-      console.error('当前浏览器不支持全屏API');
-    }
-  } else {
-    // 如果已经是全屏，则退出全屏
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    }
-  }
-};
-
-function getScale(isChanged = false, w = 1920, h = 1080) {
-  // const { clientWidth, clientHeight } = screenContainer.value.offsetParent
-  const { clientWidth, clientHeight } = screenContainer.value;
-  if (isChanged) {
-    const ww = clientWidth / 480;
-    // const wh = clientHeight / h
-    return ww * 0.8;
-  } else {
-    const ww = clientWidth / w;
-    const wh = clientHeight / h;
-    return ww < wh ? ww : wh;
-  }
-}
-
-// window.onresize = () => {
-//   changeSize()
-// }
-
-const changeSize = () => {
-  let scale = 1;
-  if (window.innerWidth > window.innerHeight) {
-    scale = getScale();
-  } else {
-    scale = getScale(true);
-  }
-  screen.value.style.transform =
-    window.innerWidth > window.innerHeight
-      ? `scale(${scale}) translate(-50%,-50%)`
-      : `scale(${scale}) translateX(-40%)`;
-};
-
-// const observer = new ResizeObserver(entries => {
-//     screen.value.style.transform = `scale(${getScale()}) translate(-50%,-50%)`
-// })
-// observer.observe(screenContainer.value)
-
 onBeforeUnmount(() => {
-  if (resizeObserver.value) {
-    resizeObserver.value.unobserve(screenContainer.value);
-  }
-  if (timeId.value) {
-    clearInterval(timeId.value);
-  }
+  clearInterval(clockId);
 });
 </script>
 
 <style scoped lang="scss">
-.container {
-  position: absolute;
-  left: 0;
-  top: 0;
+.status-page {
   width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  // border: 2px solid red;
+  box-sizing: border-box;
+  padding-bottom: 8px;
+}
 
-  // // 确保所有文字都是白色
-  // * {
-  //   color: white !important;
-  // }
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 
-  .screen_box {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    left: 0px;
-    top: 0px;
-    position: absolute;
-    overflow: hidden;
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
-  .screen {
-    position: absolute;
-    width: 1920px;
-    height: 1080px;
-    left: 50%;
-    top: 50%;
-    transform-origin: left top;
-    z-index: 100;
+  .page-subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
 
-    .bottom {
-      display: flex;
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
-      .right {
-        flex: 1;
-      }
-
-      .left {
-        flex: 1;
-        height: 1080px;
-        display: flex;
-        flex-direction: column;
-
-        .top_left {
-          width: 100%;
-          height: 40px;
-        }
-
-        .cpu {
-          flex: 1;
-        }
-
-        .ram {
-          flex: 1;
-        }
-
-        .gpu {
-          flex: 1;
-        }
-
-        .rank {
-          flex: 1;
-        }
-      }
-
-      .center {
-        flex: 2;
-        display: flex;
-        height: 1080px;
-        flex-direction: column;
-
-        .top_center {
-          width: 100%;
-          height: 40px;
-        }
-
-        .map {
-          flex: 3;
-        }
-
-        .line {
-          flex: 1;
-          // padding-right: 20px;
-        }
-      }
-
-      .right {
-        flex: 1;
-        height: 1080px;
-        display: flex;
-        flex-direction: column;
-
-        .top_right {
-          width: 100%;
-          height: 40px;
-        }
-
-        .heap {
-          flex: 1;
-        }
-
-        .disk {
-          flex: 1.2;
-        }
-
-        .other {
-          flex: 1;
-        }
-      }
-    }
+  .clock {
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-@media (orientation: portrait) {
-  .container {
-    // overflow: scroll;
-    .screen_box {
-      overflow: scroll;
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  align-items: stretch;
+  min-height: 120px;
+}
 
-      .screen {
-        top: 0;
-        left: 40%;
-        width: 480px;
-        height: 3240px;
+.wide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(min(100%, 280px), 1fr);
+  gap: 20px;
+  margin-top: 20px;
+  align-items: stretch;
+}
 
-        .bottom {
-          display: block;
+.message-block {
+  margin-top: 20px;
+}
 
-          .left {
-            flex: 1;
-          }
-
-          .center {
-            flex: 1;
-          }
-
-          .right {
-            flex: 1;
-          }
-        }
-      }
-    }
+@media (max-width: 1000px) {
+  .wide-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

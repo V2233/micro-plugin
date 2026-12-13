@@ -7,6 +7,9 @@ enum API {
   LOGOUT_URL = '/logout',
   SERVER_PORT_URL = '/user/port',
   SERVER_ADDRESS_URL = '/server/address',
+  DEVICES_URL = '/user/devices',
+  KICK_DEVICE_URL = '/user/devices/kick',
+  RESTART_URL = '/server/restart',
 }
 
 // 登录接口
@@ -27,6 +30,21 @@ export const reqLogout = () => {
 // 获取后端端口
 export const reqServerPort = () => {
   return request.get<any, any>(API.SERVER_PORT_URL);
+};
+
+// 获取在线设备
+export const reqDevices = () => {
+  return request.get<any, any>(API.DEVICES_URL);
+};
+
+// 强制设备下线
+export const reqKickDevice = (clientId: string) => {
+  return request.post<any, any>(API.KICK_DEVICE_URL, { clientId });
+};
+
+// 重启面板服务 / Bot
+export const reqRestartServer = (target: 'panel' | 'bot') => {
+  return request.post<any, any>(API.RESTART_URL, { target });
 };
 
 // 提供后端地址

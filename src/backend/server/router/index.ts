@@ -9,8 +9,10 @@ import FsController from '../controller/fs/index.js';
 import PluginController from '../controller/plugin/index.js';
 import InfoController from '../controller/info/index.js';
 import ConfigController from '../controller/config/index.js';
+import ScreenController from '../controller/screen/index.js';
 import SandboxController from '../controller/sandbox/index.js';
 import DatabaseController from '../controller/database/index.js';
+import ServerController from '../controller/server/index.js';
 
 enum FSAPI {
   LSIT_DIR_URL = '/fs/listdir',
@@ -68,6 +70,9 @@ enum CONFIGAPI {
 
   GET_PROTOCOL_CONFIG_URL = '/protocol/getcfg',
   SET_PROTOCOL_CONFIG_URL = '/protocol/setcfg',
+
+  GET_UI_CONFIG_URL = '/ui/getcfg',
+  SET_UI_CONFIG_URL = '/ui/setcfg',
 }
 
 enum SANDBOXAPI {
@@ -98,6 +103,17 @@ router.get('/user/info', auth, UserController.userInfo);
 
 router.get('/user/port', auth, UserController.getPort);
 
+router.get('/user/devices', auth, UserController.getDevices);
+
+router.post('/user/devices/kick', auth, UserController.kickDevice);
+
+// 状态推送配置
+router.get('/screen/config', auth, ScreenController.getConfig);
+
+router.post('/screen/config', auth, ScreenController.setConfig);
+
+router.post('/server/restart', auth, ServerController.restart);
+
 router.post('/server/address', UserController.getWebAddress);
 
 // 配置相关
@@ -118,6 +134,11 @@ router.get(CONFIGAPI.GET_PLUGIN_INFO_URL, auth, ConfigController.getPluginsInfoL
 router.get(CONFIGAPI.GET_PLUGIN_CONFIG_URL, auth, ConfigController.getPluginConfig);
 
 router.post(CONFIGAPI.SET_PLUGIN_CONFIG_URL, auth, ConfigController.setPluginConfig);
+
+// 面板界面设置
+router.get(CONFIGAPI.GET_UI_CONFIG_URL, ConfigController.getUiConfig);
+
+router.post(CONFIGAPI.SET_UI_CONFIG_URL, auth, ConfigController.setUiConfig);
 
 // Bot相关
 router.get(BOTAPI.LOG_URL, auth, LogController.logger);

@@ -3,6 +3,7 @@ import { Cfg } from '@/config';
 import { getAllWebAddress } from '@/utils';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
+import PanelManager from '../../app/webui/panel/index.js';
 
 class UserController {
   // 登录
@@ -24,7 +25,7 @@ class UserController {
     }
     const skey = crypto.createHash('sha256').update(password).digest('hex');
     const expires = userInfo[checkUserIndex].expires || '86400s';
-    const token = jwt.sign({ username }, skey, { expiresIn: expires });
+    const token = jwt.sign({ username, jti: crypto.randomUUID() }, skey, { expiresIn: expires });
     Cfg.setConfig(
       { ...userInfo[checkUserIndex], token, skey, expires },
       ['userInfo', String(checkUserIndex)],
@@ -38,7 +39,7 @@ class UserController {
 
   // 登出
   async logOut(ctx: any) {
-    // const { userInfo } = await Cfg.getConfig('server')
+    PanelManager.closeByToken(ctx.request.header.token);
     //如果有返回成功信息
     ctx.body = {
       code: 200,
@@ -47,18 +48,51 @@ class UserController {
     };
   }
 
+  // 在线设备列表
+  async getDevices(ctx: any) {
+    ctx.body = {
+      code: 200,
+      message: 'success',
+      data: PanelManager.getOnlineDevices(),
+    };
+  }
+
+  // 强制设备下线
+  async kickDevice(ctx: any) {
+    const clientId = ctx.request.body?.clientId;
+    if (!clientId) {
+      ctx.body = {
+        code: 400,
+        message: '缺少设备标识',
+      };
+      return;
+    }
+
+    const ok = PanelManager.kick(clientId);
+    ctx.body = {
+      code: ok ? 200 : 404,
+      message: ok ? 'success' : '设备不在线',
+    };
+  }
+
   // 用户信息
   async userInfo(ctx: any) {
     const { userInfo } = await Cfg.getConfig('server');
     const masterQQ = Cfg.masterQQ;
-    const user = userInfo.find(item => item.token == ctx.request.header.token);
+    const username = ctx.state?.user?.username;
+    const user = userInfo.find(item => item.username === username);
     //如果有返回成功信息
     if (user) {
-      user.masterQQ = Array.isArray(masterQQ) ? masterQQ[0] : masterQQ;
       ctx.body = {
         code: 200,
         message: 'success',
-        data: user,
+        data: {
+          ...user,
+          password: undefined,
+          skey: undefined,
+          token: undefined,
+          masterQQ: Array.isArray(masterQQ) ? masterQQ[0] : masterQQ,
+        },
       };
     } else {
       ctx.body = {

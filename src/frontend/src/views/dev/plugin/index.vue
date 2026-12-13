@@ -1,10 +1,14 @@
 <template>
-  <el-card
-    v-if="devStore.scene == 0"
-    :body-style="{ height: '100%', flex: 1, display: 'flex', flexDirection: 'column' }"
-    style="height: 100%"
-  >
-    <div class="top_bar">
+  <div class="plugin-page">
+    <PageTitle title="开发" subtitle="管理指令与插件代码" />
+
+    <div class="plugin-body">
+      <el-card
+        v-if="devStore.scene == 0"
+        :body-style="{ height: '100%', flex: 1, display: 'flex', flexDirection: 'column' }"
+        style="height: 100%"
+      >
+        <div class="top_bar">
       <div class="sub-title">指令列表</div>
       <el-popover placement="bottom" :width="300" trigger="hover">
         <el-input v-model="searchText" placeholder="筛选指令" size="small" @input="searchPlugin">
@@ -71,7 +75,9 @@
       @current-change="pageChange"
       @size-change="sizeChange"
     /> -->
-  </el-card>
+      </el-card>
+    </div>
+  </div>
 
   <!-- 插件编辑器 -->
   <div class="Plugin_editor" v-if="devStore.isPluginEdited">
@@ -183,6 +189,19 @@ const searchPlugin = () => {
 </script>
 
 <style scoped lang="scss">
+.plugin-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.plugin-body {
+  flex: 1;
+  min-height: 0;
+}
+
 .top_bar {
   display: flex;
   justify-content: space-between;

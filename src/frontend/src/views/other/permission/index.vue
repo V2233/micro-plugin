@@ -1,4 +1,6 @@
 <template>
+  <PageTitle title="权限管理" subtitle="管理后台账号权限与当前登录设备" />
+
   <el-card>
     <div class="top_bar">
       <div class="sub-title">用户权限</div>
@@ -40,6 +42,52 @@
     </el-table>
   </el-card>
 
+  <el-card class="device-card">
+    <div class="top_bar">
+      <div class="sub-title">登录设备</div>
+      <div>
+        <el-button icon="Refresh" @click="refreshDevices"> 刷新 </el-button>
+      </div>
+    </div>
+
+    <el-table :data="devices" empty-text="暂无在线设备">
+      <el-table-column prop="username" label="用户" min-width="100" />
+
+      <el-table-column label="设备 / 浏览器" min-width="180">
+        <template #="{ row }">
+          <div class="device-cell">
+            <span>{{ row.browser }}</span>
+            <span class="device-os">{{ row.os }}</span>
+          </div>
+        </template>
+      </el-table-column>
+
+      <el-table-column prop="ip" label="IP 地址" min-width="130" />
+
+      <el-table-column label="登录时间" min-width="160">
+        <template #="{ row }">
+          {{ formatTime(row.connectedAt) }}
+        </template>
+      </el-table-column>
+
+      <el-table-column label="状态" width="90">
+        <template #default>
+          <el-tag type="success" size="small">在线</el-tag>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="操作" fixed="right" width="100">
+        <template #="{ row }">
+          <el-popconfirm title="确定让该设备下线吗？" @confirm="kickDevice(row.id)">
+            <template #reference>
+              <el-button type="danger" size="small">下线</el-button>
+            </template>
+          </el-popconfirm>
+        </template>
+      </el-table-column>
+    </el-table>
+  </el-card>
+
   <el-dialog v-model="dialogVisible" :title="curAdmin.desc ? curAdmin.desc.value : '新增管理员'">
     <!-- <SingleForm v-model:cfg="curAdmin" /> -->
     <el-button type="primary" @click="saveAdminConfig"> 保存 </el-button>
@@ -68,10 +116,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, computed } from 'vue';
 import { reqUserConfig, reqSetUserConfig } from '@/api/config/index';
 import type { userConfigType, userConfigResponseType } from '@/api/config/type';
 import { ElMessage } from 'element-plus';
+import moment from 'moment';
+import usePanelStore from '@/store/modules/panel';
+
+const panelStore = usePanelStore();
+const devices = computed(() => panelStore.devices);
 
 const routeMap = ref([
   {
@@ -105,6 +158,10 @@ const routeMap = ref([
   {
     route: 'Permission',
     title: '权限管理',
+  },
+  {
+    route: 'Panel',
+    title: '面板设置',
   },
   {
     route: 'About',
@@ -228,8 +285,22 @@ const saveAdminConfig = () => {
 //   console.log(curAdmin.value)
 // }
 
+const formatTime = (time: number) => {
+  return time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-';
+};
+
+const refreshDevices = () => {
+  panelStore.connect();
+  panelStore.requestDevices();
+};
+
+const kickDevice = async (clientId: string) => {
+  await panelStore.kickDevice(clientId);
+};
+
 onMounted(() => {
   getAdminList();
+  refreshDevices();
 });
 </script>
 
@@ -248,6 +319,21 @@ onMounted(() => {
     line-height: 20px;
     align-items: center;
     margin-bottom: 15px;
+  }
+}
+
+.device-card {
+  margin-top: 20px;
+}
+
+.device-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .device-os {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
   }
 }
 </style>

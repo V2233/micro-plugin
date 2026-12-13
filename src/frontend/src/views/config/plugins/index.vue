@@ -1,4 +1,6 @@
 <template>
+  <PageTitle title="插件配置" subtitle="查看插件信息并修改插件配置项" />
+
   <el-card style="margin: 10px 0">
     <!-- 选择栏 -->
     <div class="top-bar">

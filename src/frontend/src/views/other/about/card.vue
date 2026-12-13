@@ -101,10 +101,14 @@ defineProps({
 .main {
   position: relative;
   margin: 16px;
+  padding: 14px;
   /* border: 2px solid blue; */
   min-height: 15em;
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background-color: var(--el-fill-color-light);
 }
 
 .card {
@@ -145,6 +149,7 @@ defineProps({
 
 .data {
   display: flex;
+  align-items: center;
   flex-direction: row;
   margin-top: 1em;
 }
@@ -155,6 +160,10 @@ defineProps({
   background-color: #252525;
   border-radius: 5px;
   overflow: hidden;
+
+  img {
+    object-fit: cover;
+  }
 }
 
 .text {
@@ -163,7 +172,7 @@ defineProps({
   flex-direction: column;
   margin-left: 0.5em;
   font-family: Montserrat;
-  color: white !important;
+  color: var(--el-text-color-primary);
 }
 
 .text_m {
@@ -388,10 +397,10 @@ defineProps({
 .chk_738:checked + .slider_738:after {
   transform: rotateZ(90deg) rotateY(180deg) translateY(0.45em) translateX(-1.4em);
 }
-/* 暗黑模式下文字保持白色 */
+/* 暗黑模式下文字保持主题色 */
 .dark {
   .text {
-    color: white !important;
+    color: var(--el-text-color-primary);
   }
 }
 </style>

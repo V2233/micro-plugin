@@ -1,113 +1,109 @@
 <template>
-  <DashboardCard title="磁盘占用">
-    <template #content>
-      <div class="charts_box">
-        <div class="progress_box" v-for="(item, index) in computedDiskSize">
-          <span>{{ item.fs }}</span>
-          <el-progress
-            :key="index"
-            :text-inside="true"
-            :percentage="item.percentage * 100"
-            :stroke-width="20"
-            :color="item.barColor"
-            :striped="true"
-            :striped-flow="true"
-            :format="() => item.used.replace(/[A-Z]+/, '') + '/ ' + item.size"
-            :duration="5"
-            @click="updateDiskSize"
-          />
-          <span>{{ item.percentage * 100 + '%' }}</span>
+  <StatCard title="磁盘占用">
+    <div v-if="diskList.length" class="disk-list">
+      <div class="disk-item" v-for="item in diskList" :key="item.fs + item.mount">
+        <div class="disk-head">
+          <span class="disk-name">
+            {{ item.fs }}
+            <em v-if="item.mount && item.mount !== item.fs">({{ item.mount }})</em>
+          </span>
+          <span class="disk-size">{{ item.used }} / {{ item.size }}</span>
         </div>
+        <el-progress
+          :percentage="item.percent"
+          :stroke-width="10"
+          :color="item.color"
+          :show-text="false"
+        />
+        <div class="disk-percent">{{ item.percent }}%</div>
       </div>
-    </template>
-  </DashboardCard>
+    </div>
+    <el-empty v-else description="暂无磁盘信息" :image-size="72" />
+  </StatCard>
 </template>
 
 <script setup lang="ts">
-import DashboardCard from '@/components/dashboard/index.vue';
-
-import * as echarts from 'echarts';
-import { ref, onMounted, computed, watch } from 'vue';
-let charts = ref();
+import { computed } from 'vue';
+import StatCard from '../stat-card/index.vue';
 
 const props = defineProps(['diskSize', 'swapData']);
 
-const getStatus = (curValue: number) => {
-  if (curValue <= 0.6) {
-    return '#409EFF';
-  } else if (curValue < 0.8) {
-    return '#E6A23C';
-  } else {
-    return '#F56C6c';
-  }
+const cssVar = (name: string, fallback: string) => {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 };
 
-const computedDiskSize = computed(() => {
-  let tempDiskSize = props.diskSize
-    ? props.diskSize
-    : [
-        {
-          fs: '/',
-          type: '',
-          size: '0 GB',
-          used: '114514 GB',
-          available: 0,
-          use: 0,
-          mount: '/',
-          rw: true,
-          percentage: 0,
-        },
-      ];
+const getColor = (percent: number) => {
+  if (percent >= 80) return cssVar('--el-color-danger', '#f56c6c');
+  if (percent >= 60) return cssVar('--el-color-warning', '#e6a23c');
+  return cssVar('--el-color-primary', '#409eff');
+};
 
-  let swap = props.swapData;
-  if (swap) {
-    tempDiskSize.push({
-      fs: swap.title + ':',
-      type: '',
-      size: swap.info[1],
-      available: 0,
-      used: swap.info[0],
-      mount: swap.title,
-      percentage: Number(swap.inner.replace('%', '')) / 100,
+const diskList = computed(() => {
+  const list: any[] = Array.isArray(props.diskSize) ? [...props.diskSize] : [];
+
+  if (props.swapData?.info?.length) {
+    list.push({
+      fs: props.swapData.title || 'SWAP',
+      mount: '',
+      used: props.swapData.info[0],
+      size: props.swapData.info[1],
+      percentage: Number(props.swapData.percentage ?? 0) / 100,
     });
   }
 
-  return tempDiskSize.map((item: any) => {
-    item.barColor = getStatus(item.percentage);
-    return item;
+  return list.map((item: any) => {
+    const percent = Math.min(100, Math.max(0, Math.round(Number(item.percentage || 0) * 100)));
+    return {
+      ...item,
+      percent,
+      color: getColor(percent),
+    };
   });
 });
-
-onMounted(() => {
-  // console.log(props.diskSize)
-});
-
-const updateDiskSize = () => {
-  console.log(props.diskSize);
-};
 </script>
 
 <style scoped lang="scss">
-.charts_box {
+.disk-list {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin-top: 20px;
+  gap: 16px;
+  padding: 4px 0;
+}
 
-  .progress_box {
-    width: 80%;
-    display: flex;
-    align-items: center;
-    margin-top: 20px;
-    color: white;
-    // border: 2px solid red;
-    .el-progress--line {
-      max-width: 100%;
-      width: 100%;
-      margin: 0 10px;
+.disk-item {
+  position: relative;
+}
+
+.disk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+
+  .disk-name {
+    font-weight: 500;
+    color: var(--el-text-color-primary);
+    word-break: break-all;
+
+    em {
+      font-style: normal;
+      font-size: 11.5px;
+      color: var(--el-text-color-regular);
     }
   }
+
+  .disk-size {
+    flex-shrink: 0;
+    color: var(--el-text-color-regular);
+  }
+}
+
+.disk-percent {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
 }
 </style>
