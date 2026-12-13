@@ -47,7 +47,9 @@ import LoginBtn from './button.vue';
 
 // 引入仓库
 import useUserStore from '@/store/modules/user';
+import usePanelStore from '@/store/modules/panel';
 let useStore = useUserStore();
+let panelStore = usePanelStore();
 let $router = useRouter();
 let $route = useRoute();
 
@@ -106,6 +108,8 @@ const login = async () => {
   // 通知仓库发送登录请求
   try {
     await useStore.userLogin(loginForm);
+    // 登录成功立即建立面板 WebSocket 连接
+    panelStore.connect();
     // $router.push('/')
     // 判断路由是否含有重定向
     $router.push({

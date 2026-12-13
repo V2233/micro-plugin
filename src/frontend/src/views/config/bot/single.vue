@@ -1,9 +1,22 @@
 <template>
   <el-form>
     <el-form-item v-for="(item, key, index) in cfgData" :key="key" :lable="item.desc">
-      <div class="sub-title">{{ item.desc }}</div>
+      <div class="sub-title">{{ key === 'log_level' ? '日志等级' : item.desc }}</div>
+      <el-select
+        v-if="key === 'log_level'"
+        v-model="item.value"
+        style="width: 100%"
+        @change="$emit('update:cfg', cfgData)"
+      >
+        <el-option
+          v-for="level in logLevels"
+          :key="level"
+          :label="level"
+          :value="level"
+        />
+      </el-select>
       <el-input
-        v-if="item.type == 'string'"
+        v-else-if="item.type == 'string'"
         v-model="item.value"
         @input="$emit('update:cfg', cfgData)"
       ></el-input>
@@ -74,6 +87,8 @@ import { ref, onMounted, watch } from 'vue';
 const props = defineProps(['cfg']);
 
 const $emit = defineEmits(['update:cfg']);
+
+const logLevels = ['trace', 'debug', 'info', 'warn', 'fatal', 'mark', 'error', 'off'];
 
 const cfgData = ref();
 

@@ -1,5 +1,7 @@
 <template>
   <div class="about-container">
+    <PageTitle title="关于" subtitle="项目信息、开源地址与贡献者名单" />
+
     <el-card>
       <!-- 系统信息展示框 -->
       <div class="system-info-box">

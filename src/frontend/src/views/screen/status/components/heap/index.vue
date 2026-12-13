@@ -1,114 +1,144 @@
 <template>
-  <DashboardCard title="堆和栈">
-    <template #content>
-      <div class="chart_box">
-        <div class="charts">
-          <div class="charts" ref="charts"></div>
-        </div>
-      </div>
+  <StatCard title="Node 内存">
+    <template #desc>
+      {{ nodeData?.info?.occupy ? `占系统内存 ${Math.round(nodeData.info.occupy * 100)}%` : '' }}
     </template>
-  </DashboardCard>
+
+    <div class="node-stats">
+      <div class="node-stat">
+        <span>RSS</span>
+        <b>{{ nodeData?.info?.rss || '-' }}</b>
+      </div>
+      <div class="node-stat">
+        <span>堆总量</span>
+        <b>{{ nodeData?.info?.heapTotal || '-' }}</b>
+      </div>
+      <div class="node-stat">
+        <span>堆已用</span>
+        <b>{{ nodeData?.info?.heapUsed || '-' }}</b>
+      </div>
+    </div>
+
+    <div class="chart" ref="chartEl"></div>
+  </StatCard>
 </template>
 
 <script setup lang="ts">
-import DashboardCard from '@/components/dashboard/index.vue';
-
 import * as echarts from 'echarts';
-import { ref, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import StatCard from '../stat-card/index.vue';
 
 const props = defineProps(['nodeData']);
 
-let charts = ref();
+const chartEl = ref<HTMLElement>();
+let chart: echarts.ECharts | undefined;
 
-watch(props, () => {
-  updateChart();
-});
+const cssVar = (name: string, fallback: string) => {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+};
+
+const parseSize = (value: string) => Number(String(value ?? '').replace(/[^\d.]/g, '')) || 0;
+
+const render = () => {
+  if (!chart) return;
+
+  const heapUsed = parseSize(props.nodeData?.info?.heapUsed);
+  const heapTotal = parseSize(props.nodeData?.info?.heapTotal);
+  const free = Math.max(heapTotal - heapUsed, 0);
+
+  chart.setOption(
+    {
+      tooltip: {
+        trigger: 'item',
+        confine: true,
+        formatter: '{b}: {c} MB ({d}%)',
+      },
+      legend: {
+        bottom: 0,
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: {
+          color: cssVar('--el-text-color-regular', '#606266'),
+          fontSize: 12,
+        },
+      },
+      color: [
+        cssVar('--el-color-primary', '#409eff'),
+        cssVar('--el-fill-color', '#f0f2f5'),
+      ],
+      series: [
+        {
+          type: 'pie',
+          radius: ['52%', '72%'],
+          center: ['50%', '44%'],
+          avoidLabelOverlap: true,
+          itemStyle: {
+            borderColor: 'transparent',
+            borderWidth: 2,
+            borderRadius: 6,
+          },
+          label: { show: false },
+          labelLine: { show: false },
+          data: [
+            { value: heapUsed, name: '已用堆' },
+            { value: free, name: '可用堆' },
+          ],
+        },
+      ],
+    },
+    true
+  );
+};
+
+const resize = () => chart?.resize();
 
 onMounted(() => {
-  charts.value = echarts.init(charts.value);
-  updateChart();
+  if (!chartEl.value) return;
+  chart = echarts.init(chartEl.value);
+  render();
+  window.addEventListener('resize', resize);
 });
 
-const updateChart = () => {
-  const node = props.nodeData || {
-    inner: 0,
-    title: 'Node',
-    info: {
-      rss: '0 MB',
-      heapTotal: '0 MB',
-      heapUsed: '0 MB',
-      occupy: 0,
-    },
-  };
-  //设置配置项
-  let option = {
-    tooltip: {
-      trigger: 'item',
-    },
-    legend: {
-      right: 30,
-      top: 40,
-      orient: 'vertical', //图例组件方向的设置
-      textStyle: {
-        color: 'white',
-        fontSize: 14,
-      },
-    },
-    series: [
-      {
-        name: 'Node(MB)',
-        type: 'pie',
-        // radius: ['40%', '70%'],
-        avoidLabelOverlap: false,
-        itemStyle: {
-          borderRadius: 10,
-          borderColor: '#fff',
-          borderWidth: 2,
-        },
-        label: {
-          show: true,
-          position: 'inside',
-          color: 'white',
-        },
+watch(() => props.nodeData, render, { deep: true });
 
-        labelLine: {
-          show: false,
-        },
-        data: [
-          {
-            value: Number(node.info.heapUsed.replace(/[A-Z]+/, '')),
-            name: '栈',
-          },
-          {
-            value: Number(node.info.heapTotal.replace(/[A-Z]+/, '')),
-            name: '堆',
-          },
-        ],
-      },
-    ],
-    //调整图形图标的位置
-    grid: {
-      left: 0,
-      top: 0,
-      right: 0,
-      bottom: 0,
-    },
-  };
-  charts.value.setOption(option);
-};
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resize);
+  chart?.dispose();
+});
 </script>
 
 <style scoped lang="scss">
-.chart_box {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.node-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 8px;
+  margin: 2px 0 4px;
+}
 
-  .charts {
-    height: 220px;
-    width: 100%;
+.node-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--el-fill-color-lighter);
+
+  span {
+    font-size: 11.5px;
+    color: var(--el-text-color-regular);
   }
+
+  b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    word-break: break-all;
+  }
+}
+
+.chart {
+  width: 100%;
+  height: 170px;
 }
 </style>

@@ -1,129 +1,114 @@
 <template>
-  <DashboardCard title="GPU占用">
-    <template #content>
-      <div class="chart_box">
-        <div class="charts">
-          <div class="chart" ref="charts" @click="updateGpuInfo"></div>
-        </div>
-      </div>
-    </template>
-    <template #desc>
-      <div style="color: white; font-size: 16px; margin-bottom: 5px">
-        {{ gpuData?.info.model }}
-      </div>
-      <div style="color: white; font-size: 16px">
-        {{
-          gpuData?.info.used +
-          ' / ' +
-          gpuData?.info.total +
-          'GB     ' +
-          gpuData?.info.temperatureGpu
-        }}
-      </div>
-    </template>
-  </DashboardCard>
+  <StatCard title="GPU 占用">
+    <template #desc>{{ gpuData?.info?.model }}</template>
+    <div class="chart" ref="chartEl"></div>
+    <div class="chart-foot">
+      {{ gpuData?.info?.used }} / {{ gpuData?.info?.total }} GB
+      <span v-if="gpuData?.info?.temperatureGpu"> · {{ gpuData?.info?.temperatureGpu }}</span>
+    </div>
+  </StatCard>
 </template>
 
 <script setup lang="ts">
-import DashboardCard from '@/components/dashboard/index.vue';
 import * as echarts from 'echarts';
 import 'echarts-liquidfill';
-
-import { ref, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import StatCard from '../stat-card/index.vue';
 
 const props = defineProps(['gpuData']);
 
-let charts = ref();
+const chartEl = ref<HTMLElement>();
+let chart: echarts.ECharts | undefined;
 
-// 初始化echart
-let myCharts = ref();
+const cssVar = (name: string, fallback: string) => {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+};
 
-watch(props, () => {
-  updateGpuInfo();
-});
+const withAlpha = (color: string, alpha: number) => {
+  if (!color.startsWith('#')) return color;
+  const hex = color.length === 4 ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}` : color;
+  return `${hex}${Math.round(alpha * 255)
+    .toString(16)
+    .padStart(2, '0')}`;
+};
+
+const getValue = () => Number(props.gpuData?.inner ?? 0);
+
+const getColor = () => {
+  const value = getValue();
+  if (value >= 0.8) return cssVar('--el-color-danger', '#f56c6c');
+  if (value >= 0.6) return cssVar('--el-color-warning', '#e6a23c');
+  return cssVar('--el-color-primary', '#409eff');
+};
+
+const render = () => {
+  if (!chart) return;
+
+  const value = getValue();
+  const color = getColor();
+
+  chart.setOption(
+    {
+      tooltip: { show: false },
+      series: [
+        {
+          type: 'liquidFill',
+          radius: '76%',
+          data: [
+            { value, itemStyle: { color: withAlpha(color, 0.75) } },
+            { value: Math.max(value - 0.02, 0), itemStyle: { color: withAlpha(color, 0.4) } },
+          ],
+          backgroundStyle: { color: withAlpha(color, 0.08) },
+          outline: {
+            show: true,
+            borderDistance: 6,
+            itemStyle: {
+              color: 'transparent',
+              borderColor: withAlpha(color, 0.35),
+              borderWidth: 2,
+              shadowBlur: 0,
+            },
+          },
+          label: {
+            formatter: () => `${Math.round(value * 100)}%`,
+            color: cssVar('--el-text-color-primary', '#303133'),
+            fontSize: 26,
+            fontWeight: 600,
+          },
+        },
+      ],
+    },
+    true
+  );
+};
+
+const resize = () => chart?.resize();
 
 onMounted(() => {
-  myCharts.value = echarts.init(charts.value);
-  updateGpuInfo();
+  if (!chartEl.value) return;
+  chart = echarts.init(chartEl.value);
+  render();
+  window.addEventListener('resize', resize);
 });
 
-const per2radix = () => {
-  return Number(props.gpuData?.inner ? props.gpuData.inner : 0.5);
-};
+watch(() => props.gpuData, render, { deep: true });
 
-const getColor = (curValue: number) => {
-  if (curValue <= 0.6) {
-    return 'rgba(0,55,160,0.6)';
-  } else if (curValue < 0.8) {
-    return 'orange';
-  } else {
-    return 'red';
-  }
-};
-
-const updateGpuInfo = () => {
-  const curValue = per2radix() || 0;
-  const info = props.gpuData?.info || {};
-  myCharts.value.setOption({
-    // title: {
-    //     subtext: info.temperatureGpu,
-    //     subtextStyle: {
-    //         color: 'white',
-    //         lineHeight: 30,
-    //         fontSize: 20
-    //     },
-    // },
-    xAxis: {},
-    yAxis: {},
-    series: {
-      type: 'liquidFill',
-      data: [curValue, curValue + 0.02],
-      itemStyle: {
-        color: getColor(curValue),
-      },
-      waveAnimation: true,
-      animationDuration: 3,
-      animationDurationUpdate: 0,
-      radius: '80%',
-      outline: {
-        //外层边框颜色设置
-        show: true,
-        borderDistance: 8,
-        itemStyle: {
-          color: 'skyblue',
-          borderColor: '#294D99',
-          borderWidth: 8,
-          shadowBlur: 20,
-          shadowColor: 'rgba(0, 0, 0, 0.25)',
-        },
-      },
-    },
-    grid: {
-      left: 0,
-      right: 0,
-      top: 0,
-      bottom: 0,
-    },
-  });
-};
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resize);
+  chart?.dispose();
+});
 </script>
 
 <style scoped lang="scss">
-.chart_box {
+.chart {
   width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  .charts {
-    // 此处更改图表大小
-    height: 220px;
-    width: 100%;
-    // border: 2px solid red;
-    .chart {
-      height: 100%;
-      width: 100%;
-    }
-  }
+  height: 190px;
+}
+
+.chart-foot {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
 }
 </style>

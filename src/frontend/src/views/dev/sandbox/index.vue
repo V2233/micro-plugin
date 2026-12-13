@@ -1,16 +1,26 @@
 <template>
-  <Msglist
-    class="message-list"
-    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${devStore[devStore.curAdapter].cur_self_info.user_id ?? userStore.masterQQ}`"
-    :title="userStore.username"
-    :messages-length="msgsSumCount"
-    :search-header-visible="searchHeaderVisible"
-    state="在线"
-    @click-tabbar="clickTabbar"
-    @search-text="handleSearchContacts"
-    @search-focused="isSearchBarFocused = $event"
-    @click-add="handleContactsAdd"
-  >
+  <div class="sandbox-page">
+    <div class="page-head">
+      <div class="head-info">
+        <div class="page-title">沙箱</div>
+        <div class="page-subtitle">模拟 OneBot 消息收发，调试机器人的群聊与私聊表现</div>
+      </div>
+      <el-tag effect="plain">OneBot 11</el-tag>
+    </div>
+
+    <div class="sandbox-body">
+      <Msglist
+        class="message-list"
+        :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${devStore[devStore.curAdapter].cur_self_info.user_id ?? userStore.masterQQ}`"
+        :title="userStore.username"
+        :messages-length="msgsSumCount"
+        :search-header-visible="searchHeaderVisible"
+        state="在线"
+        @click-tabbar="clickTabbar"
+        @search-text="handleSearchContacts"
+        @search-focused="isSearchBarFocused = $event"
+        @click-add="handleContactsAdd"
+      >
     <template #messages>
       <!-- 消息列表 -->
       <div v-if="curTabbarBtn == 'messages' && curHomeScene == 'tabbar'">
@@ -48,7 +58,7 @@
               <div class="message-room-info-bottom-content">
                 {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
                 <span v-if="row.msg_queue.length > 0"></span>
-                {{ row.msg_queue[row.msg_queue.length - 1]?.raw_message }}
+                {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
               </div>
               <el-badge
                 class="item"
@@ -96,7 +106,7 @@
               <div class="message-room-info-bottom-content">
                 {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.nickname }}
                 <span v-if="row.msg_queue.length > 0"></span>
-                {{ row.msg_queue[row.msg_queue.length - 1]?.raw_message }}
+                {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
               </div>
               <el-badge
                 class="item"
@@ -232,7 +242,7 @@
                     <div class="message-room-info-bottom-content">
                       {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
                       <span v-if="row.msg_queue.length > 0"></span>
-                      {{ row.msg_queue[row.msg_queue.length - 1]?.raw_message }}
+                      {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
                     </div>
                     <el-badge
                       class="item"
@@ -415,7 +425,11 @@
     </template>
 
     <template #main>
-      <div class="msglist-main-logo" v-if="devStore.qqScene == 0">Sandbox</div>
+      <div class="msglist-main-empty" v-if="devStore.qqScene == 0">
+        <div class="empty-icon"><ChatDotRound /></div>
+        <div class="empty-title">沙箱</div>
+        <div class="empty-desc">选择左侧会话，开始调试机器人</div>
+      </div>
       <!-- <Chatroom class="chatroom" /> -->
       <QQWindow
         class="chatroom"
@@ -1453,6 +1467,8 @@
       </QQWindow>
     </template>
   </Msglist>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -1881,6 +1897,61 @@ const makeScheme = (seg: MessageElem) => {
     default:
       return '[暂不支持该消息类型]';
   }
+};
+
+/**
+ * 消息列表预览：把消息段转成可读文本，避免显示原始 CQ 码
+ * @param msg 队列中的消息
+ */
+const formatMessagePreview = (msg: any) => {
+  const segments = msg?.message;
+
+  if (typeof segments === 'string') {
+    return decodeCqPreview(segments) || '[消息]';
+  }
+
+  if (Array.isArray(segments) && segments.length > 0) {
+    const text = segments
+      .map((seg: any) => {
+        switch (seg?.type) {
+          case 'text':
+            return seg.data?.text ?? '';
+          case 'at':
+            return `@${seg.data?.name || seg.data?.qq || ''}`;
+          case 'reply':
+            return '';
+          case 'contact':
+            return '[名片]';
+          case 'file':
+            return '[文件]';
+          case 'node':
+            return '[聊天记录]';
+          case 'json':
+            return '[卡片消息]';
+          default:
+            return makeScheme(seg);
+        }
+      })
+      .join('');
+
+    return text.trim() || '[消息]';
+  }
+
+  // 兼容没有消息段的历史数据
+  return decodeCqPreview(String(msg?.raw_message || '')) || '[消息]';
+};
+
+/** 将历史数据里的 CQ 文本码还原为可读文本 */
+const decodeCqPreview = (raw: string) => {
+  return raw
+    .replace(/\[CQ:([^,\]]+)(?:,([^\]]*))?\]/g, (_match, type, params) => {
+      if (type === 'text') {
+        const text = /(?:^|,)text=([^,]*)/.exec(params || '');
+        return text?.[1] || '';
+      }
+      return '';
+    })
+    .trim();
 };
 
 /** 查找引用消息@deprecated */
@@ -3390,7 +3461,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.onresize = null;
   setData();
-  Ws.value?.bot?.close();
+  // 主动关闭连接，避免退出沙箱时弹出 ws 断开提示
+  Ws.value?.close();
 });
 </script>
 
@@ -3734,5 +3806,89 @@ onBeforeUnmount(() => {
 .card-list-item:active,
 .card-list-item-flex:active {
   background-color: #e8e8e8;
+}
+
+/* ---------------- 沙箱页面外框 ---------------- */
+.sandbox-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  box-sizing: border-box;
+  padding-bottom: 8px;
+
+  --sandbox-surface: var(--el-bg-color-overlay);
+  --sandbox-page-bg: var(--el-bg-color-page);
+  --sandbox-fill: var(--el-fill-color-light);
+  --sandbox-border: var(--el-border-color-lighter);
+  --sandbox-text: var(--el-text-color-primary);
+  --sandbox-text-secondary: var(--el-text-color-secondary);
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .page-subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
+}
+
+.sandbox-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--sandbox-border);
+  border-radius: 16px;
+  background-color: var(--sandbox-surface);
+  box-shadow: var(--el-box-shadow-light);
+
+  :deep(.fakeqq-msglist) {
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--sandbox-surface);
+    color: var(--sandbox-text);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :deep(.msglist-main) {
+    background-color: var(--sandbox-page-bg);
+  }
+
+  :deep(.fakeqq-window) {
+    background-color: var(--sandbox-page-bg) !important;
+    color: var(--sandbox-text);
+  }
+
+  /* 沙箱内部以行内样式写死的浅色底，统一改为主题色 */
+  :deep([style*='background-color: #f2f2f2']),
+  :deep([style*='background-color: #f5f4f2']),
+  :deep([style*='background-color: #ffffff']) {
+    background-color: var(--sandbox-surface) !important;
+  }
+}
+
+:global(html.material-you) .sandbox-body {
+  border-radius: 24px;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:global(html.dark) .sandbox-body {
+  box-shadow: none;
 }
 </style>

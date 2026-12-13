@@ -1,4 +1,6 @@
 <template>
+  <PageTitle title="数据库" subtitle="查看和维护 Redis 键值数据" />
+
   <el-card>
     <el-divider> Redis </el-divider>
     <el-form>

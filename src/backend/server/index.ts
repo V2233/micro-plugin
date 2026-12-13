@@ -61,24 +61,29 @@ const startServer = (port: number): Promise<'ok' | void> => {
  */
 const stopServer = (): Promise<any> => {
   return new Promise((resolve, reject) => {
+    const closeHttp = () => {
+      if (!server.listening) return resolve('ok');
+      server.close(err => {
+        if (err) reject(err);
+        else resolve('ok');
+      });
+      // 关闭 keep-alive 连接，避免重启时一直等待旧连接释放
+      (server as any).closeAllConnections?.();
+    };
+
     if (wss) {
+      // 先终止所有 WebSocket 客户端，否则 wss.close 会一直等待连接断开
+      for (const client of wss.clients) {
+        try {
+          client.terminate();
+        } catch {}
+      }
       wss.close(err => {
-        if (err) {
-          reject(err);
-        }
-        if (server) {
-          server.close(err => {
-            if (err) {
-              reject(err);
-            }
-            resolve('ok');
-          });
-        } else {
-          resolve('ok');
-        }
+        if (err) reject(err);
+        else closeHttp();
       });
     } else {
-      resolve('ok');
+      closeHttp();
     }
   });
 };

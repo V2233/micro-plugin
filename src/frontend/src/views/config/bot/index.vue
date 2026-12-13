@@ -1,4 +1,6 @@
 <template>
+  <PageTitle title="Bot配置" subtitle="编辑 Bot、群组、通知等运行配置" />
+
   <el-card>
     <div style="width: 100%; display: flex; justify-content: space-between">
       <el-tooltip

@@ -1,0 +1,320 @@
+/**
+ * MiuiX 主题
+ * 仅在 html.miui-x 下生效，采用悬浮圆角卡片与 MIUI 风格控件
+ */
+
+html.miui-x {
+  --miui-bg: #f2f3f5;
+  --miui-surface: #ffffff;
+  --miui-surface-soft: #f6f7f9;
+  --miui-surface-strong: #eceef2;
+  --miui-text: #1a1a1a;
+  --miui-text-secondary: #7c828c;
+  --miui-line: rgba(0, 0, 0, 0.06);
+  --miui-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  --miui-shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.09);
+
+  // Element Plus 基础变量
+  --el-color-primary: #3482ff;
+  --el-bg-color: var(--miui-surface);
+  --el-bg-color-page: var(--miui-bg);
+  --el-bg-color-overlay: var(--miui-surface);
+  --el-text-color-primary: var(--miui-text);
+  --el-text-color-regular: #5f6368;
+  --el-text-color-secondary: var(--miui-text-secondary);
+  --el-border-color: var(--miui-line);
+  --el-border-color-light: var(--miui-line);
+  --el-border-color-lighter: var(--miui-line);
+  --el-fill-color: var(--miui-surface-strong);
+  --el-fill-color-light: var(--miui-surface-soft);
+  --el-fill-color-lighter: var(--miui-surface-soft);
+  --el-fill-color-blank: var(--miui-surface);
+  --el-border-radius-base: 14px;
+  --el-border-radius-small: 10px;
+  --el-border-radius-round: 999px;
+  --el-box-shadow-light: var(--miui-shadow);
+  --el-box-shadow: var(--miui-shadow);
+
+  body {
+    background: var(--miui-bg) !important;
+    color: var(--miui-text);
+  }
+
+  // 侧栏 Logo
+  .logo {
+    height: 64px !important;
+    padding: 0 18px !important;
+    justify-content: flex-start !important;
+
+    p {
+      font-size: 19px !important;
+      font-weight: 700;
+      color: var(--miui-text);
+      letter-spacing: 0.3px;
+    }
+  }
+
+  // 卡片：白色圆角悬浮卡片
+  .el-card {
+    background: var(--miui-surface) !important;
+    border: 1px solid var(--miui-line) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--miui-shadow) !important;
+
+    &:hover {
+      transform: none !important;
+      box-shadow: var(--miui-shadow-hover) !important;
+    }
+
+    .el-card__header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--miui-line);
+    }
+
+    .el-card__body {
+      padding: 20px;
+    }
+  }
+
+  // 按钮：MIUI 圆角矩形
+  .el-button {
+    border: 1px solid var(--miui-line) !important;
+    border-radius: 12px !important;
+    background: var(--miui-surface) !important;
+    color: var(--miui-text) !important;
+    box-shadow: none !important;
+    font-weight: 500;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover,
+    &:focus {
+      border-color: var(--miui-line) !important;
+      background: var(--miui-surface-soft) !important;
+      color: var(--miui-text) !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    &:active {
+      transform: none !important;
+    }
+
+    &.el-button--primary {
+      border-color: transparent !important;
+      background: var(--el-color-primary) !important;
+      color: #fff !important;
+
+      &:hover,
+      &:focus {
+        border-color: transparent !important;
+        background: var(--el-color-primary) !important;
+        color: #fff !important;
+        filter: brightness(1.06);
+      }
+    }
+
+    &.is-text,
+    &.is-link {
+      border-color: transparent !important;
+      background: transparent !important;
+      color: var(--el-color-primary) !important;
+    }
+
+    &.is-circle {
+      border-radius: 50% !important;
+    }
+  }
+
+  // 输入框：浅灰填充 + 细描边
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-cascader__wrapper,
+  .el-textarea__inner {
+    border: none !important;
+    border-radius: 12px !important;
+    background: var(--miui-surface-soft) !important;
+    box-shadow: 0 0 0 1px var(--miui-line) inset !important;
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 0 0 1px var(--el-color-primary-light-7) inset !important;
+    }
+
+    &.is-focus,
+    &.is-focused {
+      box-shadow: 0 0 0 2px var(--el-color-primary-light-7) inset !important;
+    }
+  }
+
+  .el-input__inner,
+  .el-textarea__inner {
+    color: var(--miui-text);
+  }
+
+  .el-input__inner::placeholder,
+  .el-textarea__inner::placeholder {
+    color: var(--miui-text-secondary);
+  }
+
+  // 弹层
+  .el-select-dropdown,
+  .el-cascader-dropdown,
+  .el-dropdown-menu,
+  .el-popover,
+  .el-picker-panel,
+  .el-color-picker__panel {
+    border: 1px solid var(--miui-line) !important;
+    border-radius: 16px !important;
+    background: var(--miui-surface) !important;
+    box-shadow: var(--miui-shadow-hover) !important;
+  }
+
+  .el-select-dropdown__item,
+  .el-dropdown-menu__item {
+    margin: 2px 6px;
+    border-radius: 10px;
+
+    &.is-selected,
+    &.selected,
+    &:hover {
+      background: var(--el-color-primary-light-9) !important;
+      color: var(--el-color-primary) !important;
+    }
+  }
+
+  // 菜单：圆角选中块
+  .el-menu {
+    border: none !important;
+    background: transparent !important;
+
+    .el-menu-item,
+    .el-sub-menu__title {
+      height: 44px;
+      margin: 3px 10px;
+      padding: 0 14px !important;
+      border-radius: 12px;
+      color: var(--miui-text-secondary);
+      font-weight: 500;
+
+      &:hover {
+        background: var(--miui-surface-soft) !important;
+        color: var(--miui-text) !important;
+        transform: none !important;
+      }
+
+      &.is-active {
+        background: var(--el-color-primary-light-9) !important;
+        color: var(--el-color-primary) !important;
+        font-weight: 600;
+      }
+    }
+
+    .el-sub-menu__content {
+      background: transparent !important;
+      border: none !important;
+
+      .el-menu-item {
+        background: transparent !important;
+
+        &.is-active {
+          background: var(--el-color-primary-light-9) !important;
+        }
+      }
+    }
+  }
+
+  // 标签
+  .el-tag {
+    border: 1px solid var(--miui-line) !important;
+    border-radius: 8px !important;
+    background: var(--miui-surface-soft) !important;
+    color: var(--miui-text-secondary) !important;
+
+    &:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // 对话框 / 抽屉
+  .el-dialog,
+  .el-drawer {
+    border-radius: 24px !important;
+    background: var(--miui-surface) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  .el-dialog__header,
+  .el-dialog__footer {
+    border: none !important;
+  }
+
+  .el-divider {
+    border-color: var(--miui-line) !important;
+  }
+
+  // 表格
+  .el-table {
+    --el-table-bg-color: transparent;
+    --el-table-tr-bg-color: transparent;
+    --el-table-header-bg-color: var(--miui-surface-soft);
+    --el-table-border-color: var(--miui-line);
+    --el-table-row-hover-bg-color: var(--miui-surface-soft);
+    --el-table-text-color: var(--miui-text);
+    --el-table-header-text-color: var(--miui-text-secondary);
+
+    background: transparent !important;
+  }
+
+  // 滚动条
+  ::-webkit-scrollbar-thumb,
+  .el-scrollbar__thumb {
+    border-radius: 999px;
+    background-color: var(--miui-text-secondary) !important;
+    opacity: 0.45;
+  }
+}
+
+// MiuiX 深色模式
+html.miui-x.dark {
+  --miui-bg: #0f1115;
+  --miui-surface: #17191f;
+  --miui-surface-soft: #1e2128;
+  --miui-surface-strong: #272b34;
+  --miui-text: #f4f5f7;
+  --miui-text-secondary: #9aa0aa;
+  --miui-line: rgba(255, 255, 255, 0.07);
+  --miui-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+  --miui-shadow-hover: 0 10px 32px rgba(0, 0, 0, 0.42);
+
+  --el-bg-color: var(--miui-surface);
+  --el-bg-color-page: var(--miui-bg);
+  --el-bg-color-overlay: var(--miui-surface);
+  --el-text-color-primary: var(--miui-text);
+  --el-text-color-regular: #c4c9d1;
+  --el-text-color-secondary: var(--miui-text-secondary);
+  --el-border-color: var(--miui-line);
+  --el-border-color-light: var(--miui-line);
+  --el-border-color-lighter: var(--miui-line);
+  --el-fill-color: var(--miui-surface-strong);
+  --el-fill-color-light: var(--miui-surface-soft);
+  --el-fill-color-lighter: var(--miui-surface-soft);
+  --el-fill-color-blank: var(--miui-surface);
+
+  body {
+    background: var(--miui-bg) !important;
+    color: var(--miui-text);
+  }
+
+  .el-card,
+  .el-button,
+  .el-dialog,
+  .el-drawer,
+  .el-select-dropdown,
+  .el-dropdown-menu,
+  .el-popover {
+    color: var(--miui-text);
+  }
+}

@@ -7,20 +7,12 @@ import getNodeInfo from './state/NodeInfo.js';
 import getOtherInfo from './state/OtherInfo.js';
 import { getFsSize } from './state/FsSize.js';
 
-class StateController {
-  // 系统状态
-  async sysInfo(ctx: any) {
-    // let cpuInfo = await getCpuInfo()
-    // let gpuInfo = await getGPU()
-    // let swapInfo = await getSwapInfo()
-    // let ramInfo = await getMemUsage()
-    // let diskSizeInfo = await getFsSize()
-    // // let diskSpeedInfo = await getDiskSpeed()
-    // let nodeInfo = await getNodeInfo()
-    // let otherInfo = await getOtherInfo()
-    // let networkInfo = await getNetwork()
-
-    const promises = [
+/**
+ * 获取一次完整的系统状态信息
+ */
+export async function getSystemStatus() {
+  const [cpuInfo, gpuInfo, swapInfo, ramInfo, diskSizeInfo, nodeInfo, otherInfo, networkInfo] =
+    await Promise.all([
       getCpuInfo(),
       getGPU(),
       getSwapInfo(),
@@ -29,24 +21,27 @@ class StateController {
       getNodeInfo(),
       getOtherInfo(),
       getNetwork(),
-    ];
+    ]);
 
-    const [cpuInfo, gpuInfo, swapInfo, ramInfo, diskSizeInfo, nodeInfo, otherInfo, networkInfo] =
-      await Promise.all(promises);
+  return {
+    cpuInfo,
+    gpuInfo,
+    swapInfo,
+    ramInfo,
+    diskSizeInfo,
+    nodeInfo,
+    networkInfo,
+    otherInfo,
+  };
+}
 
+class StateController {
+  // 系统状态
+  async sysInfo(ctx: any) {
     ctx.body = {
       code: 200,
       message: 'success',
-      data: {
-        cpuInfo,
-        gpuInfo,
-        swapInfo,
-        ramInfo,
-        diskSizeInfo,
-        nodeInfo,
-        networkInfo,
-        otherInfo,
-      },
+      data: await getSystemStatus(),
     };
   }
 }

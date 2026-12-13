@@ -1,0 +1,494 @@
+/**
+ * 沙箱内部界面：统一为面板的卡片 / 主题变量风格
+ * 仅作用于 .sandbox-body 与沙箱抽屉，避免影响其它页面
+ */
+
+.sandbox-body {
+  .fakeqq-msglist {
+    background-color: var(--el-bg-color-overlay) !important;
+    color: var(--el-text-color-primary);
+    font-family: var(--el-font-family);
+  }
+
+  /* 左侧功能栏 */
+  .msglist__tabbar {
+    width: 64px !important;
+    background-color: transparent !important;
+    border-right: 1px solid var(--el-border-color-lighter);
+  }
+
+  .msglist__tabbar__avatar {
+    margin-top: 18px !important;
+  }
+
+  .msglist__tabbar__top,
+  .msglist__tabbar__bottom {
+    gap: 8px;
+  }
+
+  .msglist__tabbar__top__icon,
+  .msglist__tabbar__bottom__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    transition: background-color 0.2s;
+
+    svg {
+      opacity: 0.62;
+      width: 22px !important;
+      height: 22px !important;
+    }
+
+    &:hover {
+      background-color: var(--el-fill-color-light);
+    }
+  }
+
+  .msglist__tabbar__top__icon__selected {
+    background-color: var(--el-color-primary-light-9) !important;
+
+    svg {
+      opacity: 1;
+    }
+  }
+
+  /* 会话列表 */
+  .msglist__messages {
+    background-color: var(--el-bg-color-overlay) !important;
+    border-right: 1px solid var(--el-border-color-lighter);
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+
+  .msglist__messages__search {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--el-bg-color-overlay);
+  }
+
+  .msglist__messages__search {
+    padding: 10px 8px 4px;
+  }
+
+  .msglist__messages__search__frame {
+    height: 38px !important;
+    align-items: center;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 12px;
+    background-color: var(--el-fill-color-light) !important;
+    overflow: hidden;
+  }
+
+  .msglist__messages__search__frame__input {
+    color: var(--el-text-color-primary);
+    background: transparent;
+  }
+
+  .msglist__messages__search__frame__left,
+  .msglist__messages__search__frame__right {
+    background-color: transparent !important;
+  }
+
+  .message-room-list {
+    width: calc(100% - 12px) !important;
+    height: 64px !important;
+    margin: 4px 6px !important;
+    border-radius: 12px;
+    color: var(--el-text-color-primary);
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--el-fill-color-light) !important;
+    }
+  }
+
+  .message-room-list-selected {
+    background-color: var(--el-color-primary-light-9) !important;
+    color: var(--el-color-primary) !important;
+
+    .message-room-info-top-content,
+    .message-room-info-bottom-content {
+      color: var(--el-color-primary) !important;
+    }
+
+    .message-room-info-top span,
+    .message-room-info-bottom span {
+      color: var(--el-color-primary) !important;
+    }
+  }
+
+  .message-room-info-top-content {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .message-room-info-bottom-content {
+    color: var(--el-text-color-secondary) !important;
+    font-size: 12px;
+  }
+
+  .message-room-info-top span,
+  .message-room-info-bottom span {
+    color: var(--el-text-color-secondary);
+  }
+
+  /* 右侧主区域 */
+  .msglist-main {
+    background-color: var(--el-bg-color-page) !important;
+  }
+
+  .msglist-main-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    color: var(--el-text-color-secondary);
+
+    .empty-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      margin-bottom: 8px;
+      border-radius: 22px;
+      color: var(--el-color-primary);
+      background-color: var(--el-color-primary-light-9);
+
+      svg {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--el-text-color-primary);
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--el-text-color-secondary);
+    }
+  }
+
+  /* 聊天窗口 */
+  .fakeqq-window {
+    height: 100% !important;
+    background-color: transparent !important;
+  }
+
+  .fakeqq-header {
+    box-sizing: border-box;
+    height: 56px !important;
+    padding: 0 16px !important;
+    background-color: var(--el-bg-color-overlay) !important;
+    border-bottom: 1px solid var(--el-border-color-lighter) !important;
+    color: var(--el-text-color-primary);
+  }
+
+  .fakeqq-header__title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .fakeqq-header__bth {
+    color: var(--el-text-color-secondary);
+    opacity: 0.8;
+  }
+
+  .fakeqq-container {
+    background-color: var(--el-bg-color-page) !important;
+  }
+
+  .fakeqq-footer {
+    background-color: var(--el-bg-color-overlay) !important;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  .fakeqq-footer-toolview,
+  .fakeqq-footer-multicheck {
+    background-color: var(--el-bg-color-overlay) !important;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  .fakeqq-footer-multicheck-icon {
+    background-color: var(--el-bg-color) !important;
+    border: 1px solid var(--el-border-color-lighter);
+
+    &:hover {
+      background-color: var(--el-fill-color-light) !important;
+    }
+  }
+
+  .fakeqq-footer__input {
+    align-items: flex-end;
+
+    .el-textarea__inner {
+      min-height: 38px !important;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background-color: var(--el-fill-color-light) !important;
+      box-shadow: 0 0 0 1px var(--el-border-color-lighter) inset !important;
+      color: var(--el-text-color-primary);
+      font-family: var(--el-font-family);
+      font-size: 14px;
+      resize: none;
+
+      &:focus {
+        box-shadow: 0 0 0 1px var(--el-color-primary) inset !important;
+        background-color: var(--el-bg-color) !important;
+      }
+    }
+  }
+
+  .fakeqq-footer__input-text {
+    min-height: 38px;
+    padding: 8px 12px !important;
+    border: 1px solid var(--el-border-color-lighter) !important;
+    border-radius: 12px !important;
+    background-color: var(--el-fill-color-light) !important;
+    color: var(--el-text-color-primary);
+    font-family: var(--el-font-family);
+    font-size: 14px;
+    resize: none;
+
+    &:focus {
+      border-color: var(--el-color-primary) !important;
+      background-color: var(--el-bg-color-overlay) !important;
+    }
+  }
+
+  .fakeqq-footer__input-btn {
+    width: 72px;
+    height: 34px;
+    border-radius: 17px !important;
+    background-color: var(--el-color-primary) !important;
+    color: #fff !important;
+    line-height: 34px;
+    font-size: 14px;
+
+    &:hover {
+      background-color: var(--el-color-primary-light-3) !important;
+    }
+  }
+
+  .fakeqq-footer__members__list__item:hover {
+    background-color: var(--el-fill-color-light) !important;
+  }
+
+  /* 消息气泡 */
+  .fakeqq-message__avatar {
+    width: 36px !important;
+    height: 36px !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+
+  .fakeqq-message__name {
+    color: var(--el-text-color-secondary) !important;
+  }
+
+  .fakeqq-message__bubble {
+    padding: 10px 14px !important;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 16px !important;
+    background-color: var(--el-bg-color) !important;
+    color: var(--el-text-color-primary);
+    box-shadow: none;
+  }
+
+  .right-chat .fakeqq-message__bubble {
+    border-color: transparent;
+    background-color: var(--el-color-primary) !important;
+    color: #fff !important;
+
+    a,
+    span {
+      color: inherit;
+    }
+  }
+
+  .fakeqq-message__bubble-arrow {
+    display: none !important;
+  }
+
+  .fakeqq-message__quote {
+    background-color: var(--el-fill-color-light) !important;
+    color: var(--el-text-color-regular);
+    border-radius: 10px !important;
+  }
+
+  .right-chat .fakeqq-message__quote {
+    background-color: rgb(255 255 255 / 18%) !important;
+    color: #fff !important;
+  }
+
+  .fakeqq-toast {
+    color: var(--el-text-color-secondary) !important;
+  }
+
+  .fakeqq-forward .fakeqq-message__bubble {
+    border-bottom: 30px solid var(--el-fill-color-light) !important;
+  }
+
+  .fakeqq-forward__content,
+  .fakeqq-forward__count {
+    color: var(--el-text-color-secondary) !important;
+  }
+
+  .fakeqq-message-operations-item:hover {
+    background-color: var(--el-fill-color-light) !important;
+  }
+
+  /* 资料卡 / 设置页 */
+  .card-box {
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 14px !important;
+    background-color: var(--el-bg-color-overlay) !important;
+    color: var(--el-text-color-primary);
+    box-shadow: none;
+  }
+
+  .contacts-list {
+    background-color: var(--el-bg-color-page) !important;
+    border: none !important;
+  }
+
+  .contacts-notice {
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 14px;
+    background-color: var(--el-bg-color-overlay) !important;
+    overflow: hidden;
+  }
+
+  .contacts-notice-item {
+    color: var(--el-text-color-primary);
+  }
+
+  .msglist__messages__menu__add__item:hover {
+    background-color: var(--el-fill-color-light) !important;
+  }
+
+  .card-list-divider {
+    background-color: var(--el-border-color-lighter) !important;
+  }
+
+  .chatroom-drawer-footer {
+    background-color: var(--el-bg-color-overlay) !important;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  .chatroom-msg-checked {
+    background-color: var(--el-color-primary-light-9) !important;
+  }
+
+  /* 行内写死的浅色背景 */
+  [style*='background-color: #f2f2f2']:not(.fakeqq-header),
+  [style*='background-color: #f5f4f2']:not(.fakeqq-header),
+  [style*='background-color: #ffffff']:not(.fakeqq-header),
+  [style*='background-color: #f0f0f0']:not(.fakeqq-header) {
+    background-color: var(--el-bg-color-page) !important;
+  }
+}
+
+/* 抽屉会被 teleport 到 body，单独处理 */
+.sandbox-drawer {
+  background-color: var(--el-bg-color-overlay) !important;
+  color: var(--el-text-color-primary);
+
+  .message-room-list {
+    width: calc(100% - 12px) !important;
+    height: 64px !important;
+    margin: 4px 6px !important;
+    border-radius: 12px;
+
+    &:hover {
+      background-color: var(--el-fill-color-light) !important;
+    }
+  }
+
+  .message-room-list-selected {
+    background-color: var(--el-color-primary-light-9) !important;
+
+    .message-room-info-top-content,
+    .message-room-info-bottom-content {
+      color: var(--el-color-primary) !important;
+    }
+  }
+
+  .card-box {
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 14px !important;
+    background-color: var(--el-bg-color-overlay) !important;
+    color: var(--el-text-color-primary);
+  }
+
+  .chatroom-drawer-footer {
+    background-color: var(--el-bg-color-overlay) !important;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  .fakeqq-header {
+    background-color: var(--el-bg-color-overlay) !important;
+  }
+
+  .card-list-divider {
+    background-color: var(--el-border-color-lighter) !important;
+  }
+
+  [style*='background-color: #f2f2f2'],
+  [style*='background-color: #f5f4f2'],
+  [style*='background-color: #ffffff'] {
+    background-color: var(--el-bg-color-overlay) !important;
+  }
+}
+
+/* 深色模式下图标反色，避免黑图标看不见 */
+html.dark .sandbox-body {
+  .msglist__tabbar svg,
+  .msglist__messages__search svg {
+    filter: invert(1);
+    opacity: 0.7;
+  }
+
+  .fakeqq-header .el-icon,
+  .fakeqq-footer__btn svg {
+    color: var(--el-text-color-primary);
+    filter: invert(1);
+  }
+
+  .msglist__tabbar__top__icon__selected svg {
+    filter: invert(0.75) sepia(1) saturate(5) hue-rotate(180deg);
+    opacity: 1;
+  }
+}
+
+/* Material You 下使用更大的圆角 */
+html.material-you .sandbox-body {
+  .message-room-list {
+    border-radius: 16px;
+  }
+
+  .fakeqq-message__bubble {
+    border-radius: 20px !important;
+  }
+
+  .fakeqq-message__avatar {
+    border-radius: 14px !important;
+  }
+
+  .msglist__tabbar__top__icon,
+  .msglist__tabbar__bottom__icon {
+    border-radius: 16px;
+  }
+}

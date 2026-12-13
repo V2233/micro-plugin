@@ -126,6 +126,8 @@ var YamlHandler = class {
     this.isWatch = isWatch;
     this.initYaml();
   }
+  yamlPath;
+  isWatch;
   document;
   watcher;
   isSave;
@@ -534,6 +536,137 @@ var Stdlog = class {
 };
 var stdlog_default = new Stdlog();
 
+// src/backend/utils/ipAddress.ts
+import fetch from "node-fetch";
+import os from "os";
+var redis = await Redis();
+async function getAllWebAddress(auto = true) {
+  const { server } = config_default.getConfig("server");
+  let host = server.host;
+  let port = server.port;
+  if (host !== "auto" && auto == false) {
+    return {
+      custom: [joinHttpPort(host, port)],
+      local: [""],
+      remote: [""]
+    };
+  }
+  port = Number.parseInt(port);
+  port = port === 80 ? null : port;
+  let custom = [];
+  let local = getAutoIps(port, true);
+  let remote = await getRemoteIps();
+  if (remote && remote.length > 0) {
+    remote = remote.map((i) => joinHttpPort(i, port));
+  }
+  if (host) {
+    if (!Array.isArray(host)) {
+      host = [host];
+    }
+    for (const h of host) {
+      if (h && h !== "auto") {
+        custom.push(joinHttpPort(h, port));
+      }
+    }
+  }
+  let mountRoot = "/";
+  mountRoot = mountRoot === "/" ? "" : mountRoot;
+  if (mountRoot) {
+    custom = custom.map((i) => i + mountRoot);
+    local = local.map((i) => i + mountRoot);
+    remote = remote.map((i) => i + mountRoot);
+  }
+  return { custom, local, remote };
+}
+function joinHttpPort(ip, port) {
+  ip = /^http/.test(ip) ? ip : "http://" + ip;
+  return `${ip}${port ? ":" + port : ""}`;
+}
+function getAutoIps(port, allIp) {
+  const ips = getLocalIps(port);
+  if (ips.length === 0) {
+    ips.push(`localhost${port ? ":" + port : ""}`);
+  }
+  if (allIp) {
+    return ips.map((ip) => `http://${ip}`);
+  } else {
+    return [`http://${ips[0]}`];
+  }
+}
+function getLocalIps(port) {
+  const ips = [];
+  port = port ? `:${port}` : "";
+  try {
+    const networks = os.networkInterfaces();
+    for (const [name, wlans] of Object.entries(networks)) {
+      for (const wlan of wlans) {
+        if (name != "lo" && name != "docker0" && wlan.address.slice(0, 2) != "fe" && wlan.address.slice(0, 2) != "fc") {
+          if (["127.0.0.1", "::1"].includes(wlan.address)) {
+            continue;
+          }
+          if (wlan.family === "IPv6") {
+            ips.push(`[${wlan.address}]${port}`);
+          } else {
+            ips.push(`${wlan.address}${port}`);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    let err = e?.stack || e?.message || e;
+    err = err ? err.toString() : "";
+    if (/Unknown system error 13/i.test(err)) {
+      logger.warn(
+        "[Micro-Plugin] \u7531\u4E8E\u7CFB\u7EDF\u9650\u5236\uFF0C\u65E0\u6CD5\u83B7\u53D6\u5230IP\u5730\u5740\uFF0C\u4EC5\u663E\u793A\u672C\u5730\u56DE\u73AF\u5730\u5740\u3002\u8BE5\u95EE\u9898\u76EE\u524D\u6682\u65E0\u65B9\u6848\u89E3\u51B3\uFF0C\u4F46\u4E0D\u5F71\u54CDMicro-Plugin\u4F7F\u7528\uFF0C\u60A8\u53EF\u624B\u52A8\u914D\u7F6E\u81EA\u5B9A\u4E49\u5730\u5740\u3002"
+      );
+      ips.push(`localhost${port}`);
+    } else {
+      logger.error(`\u9519\u8BEF\uFF1A${logger.red(e)}`);
+    }
+  }
+  if (ips.length === 0) {
+    logger.warn("[Micro-Plugin] \u65E0\u6CD5\u83B7\u53D6\u5230IP\u5730\u5740\uFF0C\u4EC5\u663E\u793A\u672C\u5730\u56DE\u73AF\u5730\u5740\uFF0C\u8BE6\u60C5\u8BF7\u67E5\u770B\u4EE5\u4E0A\u62A5\u9519\u3002");
+    ips.push(`localhost${port}`);
+  }
+  return ips;
+}
+async function getRemoteIps() {
+  const redisKey = "Yz:Micro:remote-ips:3";
+  const cacheData = await redis.get(redisKey);
+  let ips;
+  if (cacheData) {
+    ips = JSON.parse(cacheData);
+    if (Array.isArray(ips) && ips.length > 0) {
+      return ips;
+    }
+  }
+  ips = [];
+  const apis = [
+    // 返回IPv4地址
+    "http://v4.ip.zxinc.org/info.php?type=json"
+    // 返回IPv6地址（已失效）
+    // 'http://v6.ip.zxinc.org/info.php?type=json'
+  ];
+  for (const api of apis) {
+    let response;
+    try {
+      response = await fetch(api);
+    } catch {
+      continue;
+    }
+    if (response.status === 200) {
+      const { code, data } = await response.json();
+      if (code === 0) {
+        ips.push(data.myip);
+      }
+    }
+  }
+  if (ips.length > 0) {
+    redis.set(redisKey, JSON.stringify(ips), { EX: 3600 * 24 });
+  }
+  return ips;
+}
+
 // src/backend/utils/index.ts
 import child_process from "child_process";
 import { createHash } from "crypto";
@@ -541,7 +674,7 @@ import { createHash } from "crypto";
 // src/backend/utils/common.ts
 import _2 from "lodash";
 import moment from "moment";
-var redis = await Redis();
+var redis2 = await Redis();
 var robot = await Bot2();
 var common_default = new class {
   /**
@@ -593,14 +726,14 @@ var common_default = new class {
   async limit(userId, key, maxlimit) {
     if (maxlimit <= 0) return true;
     const redisKey = `yenai:${key}:limit:${userId}`;
-    const nowNum = await redis.get(redisKey);
+    const nowNum = await redis2.get(redisKey);
     if (nowNum > maxlimit) return false;
     if (!nowNum) {
-      await redis.set(redisKey, 1, {
+      await redis2.set(redisKey, 1, {
         EX: moment().add(1, "days").startOf("day").diff(void 0, "second")
       });
     } else {
-      await redis.incr(redisKey);
+      await redis2.incr(redisKey);
     }
     return true;
   }
@@ -844,137 +977,6 @@ async function getLoader() {
     packages[objectIndex].packPlugins.push(msg);
   }
   return packages;
-}
-
-// src/backend/utils/ipAddress.ts
-import fetch from "node-fetch";
-import os from "os";
-var redis2 = await Redis();
-async function getAllWebAddress(auto = true) {
-  const { server } = config_default.getConfig("server");
-  let host = server.host;
-  let port = server.port;
-  if (host !== "auto" && auto == false) {
-    return {
-      custom: [joinHttpPort(host, port)],
-      local: [""],
-      remote: [""]
-    };
-  }
-  port = Number.parseInt(port);
-  port = port === 80 ? null : port;
-  let custom = [];
-  let local = getAutoIps(port, true);
-  let remote = await getRemoteIps();
-  if (remote && remote.length > 0) {
-    remote = remote.map((i) => joinHttpPort(i, port));
-  }
-  if (host) {
-    if (!Array.isArray(host)) {
-      host = [host];
-    }
-    for (const h of host) {
-      if (h && h !== "auto") {
-        custom.push(joinHttpPort(h, port));
-      }
-    }
-  }
-  let mountRoot = "/";
-  mountRoot = mountRoot === "/" ? "" : mountRoot;
-  if (mountRoot) {
-    custom = custom.map((i) => i + mountRoot);
-    local = local.map((i) => i + mountRoot);
-    remote = remote.map((i) => i + mountRoot);
-  }
-  return { custom, local, remote };
-}
-function joinHttpPort(ip, port) {
-  ip = /^http/.test(ip) ? ip : "http://" + ip;
-  return `${ip}${port ? ":" + port : ""}`;
-}
-function getAutoIps(port, allIp) {
-  const ips = getLocalIps(port);
-  if (ips.length === 0) {
-    ips.push(`localhost${port ? ":" + port : ""}`);
-  }
-  if (allIp) {
-    return ips.map((ip) => `http://${ip}`);
-  } else {
-    return [`http://${ips[0]}`];
-  }
-}
-function getLocalIps(port) {
-  const ips = [];
-  port = port ? `:${port}` : "";
-  try {
-    const networks = os.networkInterfaces();
-    for (const [name, wlans] of Object.entries(networks)) {
-      for (const wlan of wlans) {
-        if (name != "lo" && name != "docker0" && wlan.address.slice(0, 2) != "fe" && wlan.address.slice(0, 2) != "fc") {
-          if (["127.0.0.1", "::1"].includes(wlan.address)) {
-            continue;
-          }
-          if (wlan.family === "IPv6") {
-            ips.push(`[${wlan.address}]${port}`);
-          } else {
-            ips.push(`${wlan.address}${port}`);
-          }
-        }
-      }
-    }
-  } catch (e) {
-    let err = e?.stack || e?.message || e;
-    err = err ? err.toString() : "";
-    if (/Unknown system error 13/i.test(err)) {
-      logger.warn(
-        "[Micro-Plugin] \u7531\u4E8E\u7CFB\u7EDF\u9650\u5236\uFF0C\u65E0\u6CD5\u83B7\u53D6\u5230IP\u5730\u5740\uFF0C\u4EC5\u663E\u793A\u672C\u5730\u56DE\u73AF\u5730\u5740\u3002\u8BE5\u95EE\u9898\u76EE\u524D\u6682\u65E0\u65B9\u6848\u89E3\u51B3\uFF0C\u4F46\u4E0D\u5F71\u54CDMicro-Plugin\u4F7F\u7528\uFF0C\u60A8\u53EF\u624B\u52A8\u914D\u7F6E\u81EA\u5B9A\u4E49\u5730\u5740\u3002"
-      );
-      ips.push(`localhost${port}`);
-    } else {
-      logger.error(`\u9519\u8BEF\uFF1A${logger.red(e)}`);
-    }
-  }
-  if (ips.length === 0) {
-    logger.warn("[Micro-Plugin] \u65E0\u6CD5\u83B7\u53D6\u5230IP\u5730\u5740\uFF0C\u4EC5\u663E\u793A\u672C\u5730\u56DE\u73AF\u5730\u5740\uFF0C\u8BE6\u60C5\u8BF7\u67E5\u770B\u4EE5\u4E0A\u62A5\u9519\u3002");
-    ips.push(`localhost${port}`);
-  }
-  return ips;
-}
-async function getRemoteIps() {
-  const redisKey = "Yz:Micro:remote-ips:3";
-  const cacheData = await redis2.get(redisKey);
-  let ips;
-  if (cacheData) {
-    ips = JSON.parse(cacheData);
-    if (Array.isArray(ips) && ips.length > 0) {
-      return ips;
-    }
-  }
-  ips = [];
-  const apis = [
-    // 返回IPv4地址
-    "http://v4.ip.zxinc.org/info.php?type=json"
-    // 返回IPv6地址（已失效）
-    // 'http://v6.ip.zxinc.org/info.php?type=json'
-  ];
-  for (const api of apis) {
-    let response;
-    try {
-      response = await fetch(api);
-    } catch {
-      continue;
-    }
-    if (response.status === 200) {
-      const { code, data } = await response.json();
-      if (code === 0) {
-        ips.push(data.myip);
-      }
-    }
-  }
-  if (ips.length > 0) {
-    redis2.set(redisKey, JSON.stringify(ips), { EX: 3600 * 24 });
-  }
-  return ips;
 }
 
 // src/backend/utils/stdout.ts

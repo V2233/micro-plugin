@@ -10,6 +10,9 @@ import 'element-plus/theme-chalk/dark/css-vars.css';
 
 // import './style.css'
 import '@/style/index.scss';
+import '@/style/material.scss';
+import '@/style/miui.scss';
+import '@/style/sandbox-panel.scss';
 import 'virtual:svg-icons-register';
 
 // 路由
@@ -26,6 +29,7 @@ import editor from '@/plugins/editor';
 
 // 仓库
 import pinia from './store';
+import useUIStore from '@/store/modules/ui';
 
 // 导航守卫
 import './permission';
@@ -51,6 +55,15 @@ app.use(ElementPlus, {
 
 app.use(pinia);
 
-app.mount('#app');
+/**
+ * 启动前读取面板布局配置，避免刷新后主题闪烁
+ */
+const bootstrap = async () => {
+  const uiStore = useUIStore(pinia);
+  await uiStore.loadLayout();
+  app.mount('#app');
+};
+
+bootstrap();
 
 export { app };

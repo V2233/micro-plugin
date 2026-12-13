@@ -57,6 +57,7 @@
           :size="drawerWidth"
           title="群聊设置"
           :with-header="false"
+          class="sandbox-drawer"
           @close="goSetting(false)"
           style="background-color: #f2f2f2"
         >

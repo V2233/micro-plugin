@@ -207,6 +207,16 @@ export const asnycRoute = [
         },
       },
       {
+        name: 'Panel',
+        path: '/other/panel',
+        component: () => import('@/views/other/panel/index.vue'),
+        meta: {
+          title: '面板设置',
+          hidden: false,
+          icon: 'Brush',
+        },
+      },
+      {
         name: 'About',
         path: '/other/about',
         component: () => import('@/views/other/about/index.vue'),

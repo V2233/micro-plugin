@@ -9,6 +9,7 @@ import { handleReplyMsg } from './webui/plugins/msgHandler.js';
 // import Stdin from './adapter/protocol/Stdin/index.js';
 import OnebotV11 from './adapter/protocol/OnebotV11/index.js';
 import Screenchat from './webui/chat/index.js';
+import PanelManager from './webui/panel/index.js';
 import StdoutWs from './webui/stdout/index.js';
 import TerminalWs from './webui/terminal/index.js';
 
@@ -36,6 +37,11 @@ export default class MicroWs {
       new TerminalWs(ws, req.url);
     } else if (req.url.startsWith('/micro/webui/stdout')) {
       new StdoutWs(ws);
+    } else if (req.url.startsWith('/micro/webui/panel')) {
+      PanelManager.attach(ws, req).catch(err => {
+        logger.error('[micro-webui]面板连接失败:', err);
+        ws.close();
+      });
     } else if (req.url.startsWith(this.cfg.onebotv11.url)) {
       if (this.cfg.onebotv11.disabled == true) return logger.warn('该协议已禁用，请在配置中打开！');
       new OnebotV11(ws);

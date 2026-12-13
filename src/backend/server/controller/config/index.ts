@@ -1,7 +1,7 @@
 import { Cfg, YamlHandler } from '@/config';
 import { botInfo, pluginInfo } from '@/env';
-import { existsSync, readdirSync, statSync } from 'fs';
-import { join } from 'path';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
 import { pathToFileURL } from 'url';
 import { Result } from '../../utils/result.js';
 import { getNestedProperty } from './tools.js';
@@ -12,6 +12,27 @@ import { bot, group, notice, other, puppeteer, qq, redis, renderer } from './bot
 import { onebotv11, stdin } from './protocolCfgMap.js';
 
 import { userInfo } from './plugins/microCfgMap.js';
+
+const UI_LAYOUTS = ['micro', 'material', 'miuix'];
+const UI_LAYOUT_DEFAULT = 'micro';
+
+/**
+ * 获取面板界面配置文件路径，不存在时从默认配置复制
+ * @returns 配置文件绝对路径
+ */
+function ensureUiConfigFile() {
+  const cfgPath = join(pluginInfo.ROOT_PATH, 'config', 'config', 'ui.yaml');
+  if (!existsSync(cfgPath)) {
+    const defPath = join(pluginInfo.ROOT_PATH, 'config', 'default_config', 'ui.yaml');
+    mkdirSync(dirname(cfgPath), { recursive: true });
+    if (existsSync(defPath)) {
+      copyFileSync(defPath, cfgPath);
+    } else {
+      writeFileSync(cfgPath, `layout: ${UI_LAYOUT_DEFAULT}\n`, 'utf8');
+    }
+  }
+  return cfgPath;
+}
 
 class ConfigController {
   // 获取机器人配置
@@ -350,6 +371,43 @@ class ConfigController {
       code: 200,
       message: res.message,
       data: res.httpStatus,
+    };
+  }
+
+  // 获取面板界面设置
+  async getUiConfig(ctx) {
+    const uiCfg = new YamlHandler(ensureUiConfigFile());
+    const layout = uiCfg.get('layout');
+
+    ctx.body = {
+      code: 200,
+      message: 'success',
+      data: {
+        layout: UI_LAYOUTS.includes(layout) ? layout : UI_LAYOUT_DEFAULT,
+      },
+    };
+  }
+
+  // 修改面板界面设置
+  async setUiConfig(ctx) {
+    const layout = (ctx.request.body || {}).layout;
+
+    if (!UI_LAYOUTS.includes(layout)) {
+      ctx.body = {
+        code: 400,
+        message: '不支持的 UI 布局',
+        data: null,
+      };
+      return;
+    }
+
+    const uiCfg = new YamlHandler(ensureUiConfigFile());
+    uiCfg.set('layout', layout);
+
+    ctx.body = {
+      code: 200,
+      message: 'success',
+      data: { layout },
     };
   }
 }
