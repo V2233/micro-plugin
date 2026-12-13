@@ -21,1452 +21,1495 @@
         @search-focused="isSearchBarFocused = $event"
         @click-add="handleContactsAdd"
       >
-    <template #messages>
-      <!-- 消息列表 -->
-      <div v-if="curTabbarBtn == 'messages' && curHomeScene == 'tabbar'">
-        <!-- 群消息列表 -->
-        <div
-          v-show="(isSearchBarFocused && row.searched) || !isSearchBarFocused"
-          class="message-room-list"
-          :class="[
-            devStore[devStore.curAdapter].cur_message_type == 'group' &&
-            devStore[devStore.curAdapter].cur_group_id == row.group_id
-              ? 'message-room-list-selected'
-              : '',
-          ]"
-          v-for="(row, index) in devStore[devStore.curAdapter].group_list"
-          :key="index"
-          @click="handleClickMsgsList(row)"
-        >
-          <img
-            class="message-room-avatar"
-            :src="`https://p.qlogo.cn/gh/${row.group_id}/${row.group_id}/640`"
-          />
-          <div class="message-room-info">
-            <div class="message-room-info-top">
-              <span class="message-room-info-top-content">{{ row.group_name }}</span>
-              <span style="font-size: 12px">
-                {{
-                  getFormatDate(
-                    new Date((row.msg_queue?.[row.msg_queue.length - 1]?.time || 0) * 1000),
-                    3
-                  )
-                }}
-              </span>
-            </div>
-            <div class="message-room-info-bottom">
-              <div class="message-room-info-bottom-content">
-                {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
-                <span v-if="row.msg_queue.length > 0"></span>
-                {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
-              </div>
-              <el-badge
-                class="item"
-                v-if="row.msg_queue.length > 0"
-                :value="row.msg_queue.length"
-                :max="99"
-                style="transform: scale(0.9)"
-              >
-              </el-badge>
-            </div>
-          </div>
-        </div>
-
-        <!-- 私聊消息列表 -->
-        <div
-          v-show="(isSearchBarFocused && row.searched) || !isSearchBarFocused"
-          v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
-          :key="index"
-          class="message-room-list"
-          :class="[
-            devStore[devStore.curAdapter].cur_message_type == 'private' &&
-            devStore[devStore.curAdapter].cur_private_id == row.user_id
-              ? 'message-room-list-selected'
-              : '',
-          ]"
-          @click="handleClickMsgsList(row)"
-        >
-          <img
-            class="message-room-avatar"
-            :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
-          />
-          <div class="message-room-info">
-            <div class="message-room-info-top">
-              <span class="message-room-info-top-content">{{ row.nickname }}</span>
-              <span style="font-size: 12px">
-                {{
-                  getFormatDate(
-                    new Date((row.msg_queue[row.msg_queue.length - 1]?.time || 0) * 1000),
-                    3
-                  )
-                }}
-              </span>
-            </div>
-            <div class="message-room-info-bottom">
-              <div class="message-room-info-bottom-content">
-                {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.nickname }}
-                <span v-if="row.msg_queue.length > 0"></span>
-                {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
-              </div>
-              <el-badge
-                class="item"
-                v-if="row.msg_queue.length > 0"
-                :value="row.msg_queue.length"
-                :max="99"
-                style="transform: scale(0.9)"
-              >
-              </el-badge>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- 联系人列表 -->
-      <div v-if="curTabbarBtn == 'contacts' && curHomeScene == 'tabbar'" class="contacts-list">
-        <el-button class="contacts-friends-manager-btn">
-          <el-icon><Avatar /></el-icon>好友管理器
-        </el-button>
-        <div class="contacts-notice">
-          <div class="contacts-notice-item">
-            <span>好友通知</span><el-icon><ArrowRight /></el-icon>
-          </div>
-          <div class="contacts-notice-item">
-            <span>群通知</span><el-icon><ArrowRight /></el-icon>
-          </div>
-        </div>
-        <div class="contacts-tab">
-          <SildeTab @change="curActiveTab = $event" />
-          <!-- 好友 -->
-          <el-collapse v-if="curActiveTab == 0" v-model="activeNames" @change="handleChange">
-            <el-collapse-item title="机器人" name="1">
-              <!-- 机器人列表 -->
-              <div class="message-room-list" v-for="(row, index) in devStore.botsInfo" :key="index">
-                <img
-                  class="message-room-avatar"
-                  :src="row.avatarUrl"
-                  @click="devStore.qqScene = 1"
-                />
-                <div class="message-room-info">
-                  <div class="message-room-info-top">
-                    <span style="font-size: 14px">{{ row.nickname }}</span>
-                    <!-- <span style="font-size: 12px;">{{ row.botRunTime }}</span> -->
-                  </div>
-                  <div class="message-room-info-bottom">
-                    <span style="font-size: 12px">{{ row.platform }}</span>
-                    <!-- <el-badge :value="100" :max="99" class="item"></el-badge> -->
-                  </div>
-                </div>
-              </div>
-            </el-collapse-item>
-            <el-collapse-item title="我的好友" name="2">
-              <!-- 好友列表 -->
-              <div
-                class="message-room-list"
-                v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
-                :key="index"
-                @click="devStore.qqScene = 1"
-              >
-                <img
-                  class="message-room-avatar"
-                  :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
-                />
-                <div class="message-room-info">
-                  <div class="message-room-info-top">
-                    <span style="font-size: 14px"
-                      >{{ row.nickname }}
-                      <span
-                        v-if="devStore[devStore.curAdapter].cur_bot_id == row.user_id"
-                        style="
-                          font-size: 10px;
-                          background-color: orange;
-                          border-radius: 3px;
-                          padding: 1px 3px;
-                        "
-                      >
-                        <svg-icon name="robot" width="12px" height="12px" color="white" />Bot
-                      </span>
-                    </span>
-                  </div>
-                  <div class="message-room-info-bottom">
-                    <span style="font-size: 12px; color: #7f7f7f">[手机在线]</span>
-                  </div>
-                </div>
-                <div
-                  v-if="devStore[devStore.curAdapter].cur_bot_id != row.user_id"
-                  style="margin-right: 5px"
-                >
-                  <el-popconfirm
-                    :title="`将切换此虚拟好友为Bot,是否继续？`"
-                    @confirm="handleCheckoutBot(index)"
-                  >
-                    <template #reference>
-                      <el-button size="small">设为Bot</el-button>
-                    </template>
-                  </el-popconfirm>
-                </div>
-              </div>
-            </el-collapse-item>
-          </el-collapse>
-          <!-- 群聊 -->
-          <el-collapse v-if="curActiveTab == 1" v-model="activeNames" @change="handleChange">
-            <el-collapse-item title="置顶群聊" name="1"> </el-collapse-item>
-            <el-collapse-item title="我创建的群聊" name="2">
-              <div
-                class="message-room-list"
-                v-for="(row, index) in devStore[devStore.curAdapter].group_list.filter(group =>
-                  group.member_list.some(
-                    member =>
-                      member.user_id == devStore[devStore.curAdapter].cur_self_info.user_id &&
-                      member.role == 'owner'
-                  )
-                )"
-                :key="index"
-                @click="handleClickMsgsList(row)"
-              >
-                <img
-                  class="message-room-avatar"
-                  :src="`https://p.qlogo.cn/gh/${row.group_id}/${row.group_id}/640`"
-                />
-                <div class="message-room-info">
-                  <div class="message-room-info-top">
-                    <span class="message-room-info-top-content">{{ row.group_name }}</span>
-                    <span style="font-size: 12px">
-                      {{
-                        getFormatDate(
-                          new Date(row.msg_queue?.[row?.msg_queue?.length - 1]!.time * 1000),
-                          3
-                        )
-                      }}
-                    </span>
-                  </div>
-                  <div class="message-room-info-bottom">
-                    <div class="message-room-info-bottom-content">
-                      {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
-                      <span v-if="row.msg_queue.length > 0"></span>
-                      {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
-                    </div>
-                    <el-badge
-                      class="item"
-                      v-if="row.msg_queue.length > 0"
-                      :value="row.msg_queue.length"
-                      :max="99"
-                    >
-                    </el-badge>
-                  </div>
-                </div>
-              </div>
-            </el-collapse-item>
-          </el-collapse>
-        </div>
-      </div>
-
-      <!-- 设置 -->
-      <div
-        v-if="curTabbarBtn == 'settings' && curHomeScene == 'tabbar'"
-        class="contacts-list"
-        style="height: 100%; background-color: #f2f2f2; border: 0.1px solid #f2f2f2"
-      >
-        <QQcard>
-          <div class="card-list-item-flex">
-            <span style="font-size: 13px">本地消息缓存(暂未开放)</span>
-            <span class="card-desc">
-              <el-switch
-                disabled
-                v-model="devStore[devStore.curAdapter].settings.local_storage"
-                class="ml-2"
-                size="small"
-              />
-            </span>
-          </div>
-          <div class="card-list-divider"></div>
-          <div class="card-list-item-flex">
-            <span style="font-size: 13px">启用心跳</span>
-            <span class="card-desc">
-              <el-switch
-                v-model="devStore[devStore.curAdapter].settings.heart_beat"
-                class="ml-2"
-                size="small"
-              />
-            </span>
-          </div>
-          <div class="card-list-divider"></div>
-          <div class="card-list-item-flex">
-            <span style="font-size: 13px">连接地址</span>
-            <span class="card-desc" style="width: calc(100% - 70px)">
-              <el-input
-                v-model="devStore[devStore.curAdapter].settings.ws_forward_address"
-                placeholder="其它onebot正向Ws地址，不需要请勿填"
-                size="small"
-              />
-            </span>
-          </div>
-          <div class="card-list-divider"></div>
-          <div class="card-list-item-flex">
-            <span style="font-size: 13px">清空本地消息</span>
-            <span class="card-desc">
-              <el-popconfirm
-                :title="`即将清空所有本地消息存储,是否继续？`"
-                @confirm="handleClearAllMsgs"
-              >
-                <template #reference>
-                  <el-button size="small">清空</el-button>
-                </template>
-              </el-popconfirm>
-            </span>
-          </div>
-          <div class="card-list-divider"></div>
-          <div class="card-list-item-flex">
-            <span style="font-size: 13px">重置沙盒默认数据</span>
-            <span class="card-desc">
-              <el-popconfirm
-                :title="`即将初始化所有群聊或私聊数据,是否继续？`"
-                @confirm="handleResetSandbox"
-              >
-                <template #reference>
-                  <el-button size="small">重置</el-button>
-                </template>
-              </el-popconfirm>
-            </span>
-          </div>
-        </QQcard>
-      </div>
-
-      <!-- ----------------以下是消息栏创建管理群聊板块------------------ -->
-      <!-- 创建群 -->
-      <div
-        v-if="curHomeScene == 'group-create'"
-        style="background-color: #f5f4f2; height: 100%; position: relative"
-      >
-        <div class="fakeqq-header" style="background-color: #ffffff">
-          <el-icon class="fakeqq-header__bth" size="24" @click="handleHomeBack"
-            ><ArrowLeft
-          /></el-icon>
-        </div>
-
-        <div class="fakeqq-title-group-add" style="font-weight: 600px; margin: 20px">
-          群名称和群头像
-        </div>
-
-        <QQcard>
-          <div class="card-list-item-flex">
-            <span style="width: 100px">群名称</span>
-            <el-input
-              v-model="curNewGroupInfo.group_name"
-              placeholder="填写群名称 (2-32个字)"
-            ></el-input>
-          </div>
-        </QQcard>
-
-        <QQcard>
-          <div class="card-list-item-flex">
-            <span style="width: 100px">群头像</span>
-            <el-input
-              v-model="curNewGroupInfo.group_avatar"
-              placeholder="填写QQ群号可自动使用该群头像"
-            ></el-input>
-          </div>
-        </QQcard>
-
-        <div class="chatroom-drawer-footer">
-          <div class="chatroom-drawer-footer__invite__btn">
-            <el-button
-              type="primary"
-              :disabled="!curNewGroupInfo.group_name"
-              @click="handleSettingItem({ type: 'add_group', data: curNewGroupInfo })"
-            >
-              <span>立即创建</span>
-            </el-button>
-          </div>
-        </div>
-      </div>
-      <!-- 创建好友 -->
-      <div
-        v-if="curHomeScene == 'friend-create'"
-        style="background-color: #f5f4f2; height: 100%; position: relative"
-      >
-        <div class="fakeqq-header" style="background-color: #ffffff">
-          <el-icon class="fakeqq-header__bth" size="24" @click="handleHomeBack"
-            ><ArrowLeft
-          /></el-icon>
-        </div>
-
-        <div class="fakeqq-title-group-add" style="font-weight: 600px; margin: 20px">
-          好友昵称和头像
-        </div>
-
-        <QQcard>
-          <div class="card-list-item-flex">
-            <span style="width: 100px">好友昵称</span>
-            <el-input v-model="curNewGroupInfo.group_name" placeholder="填写好友昵称"></el-input>
-          </div>
-        </QQcard>
-
-        <QQcard>
-          <div class="card-list-item-flex">
-            <span style="width: 100px">好友头像</span>
-            <el-input
-              v-model="curNewGroupInfo.group_avatar"
-              placeholder="填写真实QQ号可自动使用该头像"
-            ></el-input>
-          </div>
-        </QQcard>
-
-        <div class="chatroom-drawer-footer">
-          <div class="chatroom-drawer-footer__invite__btn">
-            <el-button
-              type="primary"
-              :disabled="!curNewGroupInfo.group_name"
-              @click="handleSettingItem({ type: 'add_friend', data: curNewGroupInfo })"
-            >
-              <span>立即创建</span>
-            </el-button>
-          </div>
-        </div>
-      </div>
-    </template>
-
-    <template #main>
-      <div class="msglist-main-empty" v-if="devStore.qqScene == 0">
-        <div class="empty-icon"><ChatDotRound /></div>
-        <div class="empty-title">沙箱</div>
-        <div class="empty-desc">选择左侧会话，开始调试机器人</div>
-      </div>
-      <!-- <Chatroom class="chatroom" /> -->
-      <QQWindow
-        class="chatroom"
-        v-if="devStore.qqScene == 1"
-        ref="chatWindowRef"
-        :title="
-          devStore[devStore.curAdapter].cur_message_type == 'group'
-            ? (curGroup as groupInfoType)?.group_name
-            : curPrivate.nickname
-        "
-        :count="
-          devStore[devStore.curAdapter].cur_message_type == 'group'
-            ? (curGroup as groupInfoType)?.member_list?.length
-            : ''
-        "
-        :msgs_length="curMsgQueue.length"
-        :header_visible="chatHeaderVisible"
-        :footer_type="footer_type"
-        :footerview_visible="footerview_visible"
-        :input_disabled="input_disabled"
-        @connect-ws="connectWs"
-        @send-input="sendMessage($event)"
-        @go-setting="handleDrawerOpenOrClose"
-        @multi-check="handleMultiMsgs"
-        @footer-btn="
-          ((curFooterBtn = $event),
-          $event == 'none' ? (footerview_visible = false) : (footerview_visible = true))
-        "
-      >
-        <template #chat>
-          <div v-for="(msg, id) in curMsgQueue as any" :key="id" style="display: flex; width: 100%">
-            <div v-if="isMultiCheckMode == true && !msg.toast" class="chatroom-multicheck-box">
-              <el-icon
-                class="chatroom-multicheck-icon-checked"
-                v-if="multicheckIndex[id]"
-                color="#0099FF"
-                size="24"
-                @click="handleMultiCheck(id as number)"
-                ><CircleCheckFilled
-              /></el-icon>
-              <el-icon
-                class="chatroom-multicheck-icon-unchecked"
-                v-if="!multicheckIndex[id]"
-                color="#C7C7C7"
-                size="24"
-                @click="handleMultiCheck(id as number)"
-                ><Remove
-              /></el-icon>
-            </div>
-            <!-- 机器人消息 -->
+        <template #messages>
+          <!-- 消息列表 -->
+          <div v-if="curTabbarBtn == 'messages' && curHomeScene == 'tabbar'">
+            <!-- 群消息列表 -->
             <div
-              v-if="
-                ((msg?.message && msg?.message?.length > 0) || msg.messages?.length > 0) &&
-                !msg.toast
-              "
-              :class="[multicheckIndex[id] ? 'chatroom-msg-checked' : '']"
-              style="width: 100%"
-            >
-              <NormalMessage
-                v-if="
-                  msg.message.some(
-                    (s: MessageElem) =>
-                      s.type == 'text' ||
-                      s.type == 'at' ||
-                      s.type == 'button' ||
-                      s.type == 'keyboard' ||
-                      s.type == 'markdown' ||
-                      msg.message.length > 1
-                  )
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              >
-                <span v-for="(seg, segId) in msg.message">
-                  <QuoteMessage
-                    v-if="seg.type == 'reply'"
-                    :name="
-                      quoteMsgs[seg.data.id]?.sender.card ?? quoteMsgs[seg.data.id]!.sender.nickname
-                    "
-                    :time="getFormatDate(new Date(quoteMsgs[seg.data.id]!.time * 1000), 2)"
-                  >
-                    <div v-for="(quote, quoteId) in quoteMsgs[seg.data.id]!.message" :key="quoteId">
-                      <div v-if="quote.type == 'text'">{{ quote.data.text }}</div>
-                      <el-image
-                        v-else-if="quote.type == 'image'"
-                        :src="quote.data.file as string"
-                        :preview-src-list="[quote.data.file as string]"
-                        :initial-index="0"
-                        style="width: 150px"
-                      />
-                      <div v-else>{{ makeScheme(quote) }}</div>
-                    </div>
-                  </QuoteMessage>
-                  <span v-if="seg.type == 'at'" style="color: blue">
-                    @{{
-                      msg.group_id
-                        ? curGroup.member_list.find(member => member.user_id == seg.data.qq)?.card
-                        : curPrivate.nickname
-                    }}
-                  </span>
-                  <pre
-                    v-if="seg.type == 'text'"
-                    style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit"
-                    >{{ seg.data.text }}</pre
-                  >
-                  <el-image
-                    v-if="seg.type == 'image'"
-                    :src="seg.data.file"
-                    :preview-src-list="[seg.data.file]"
-                    :initial-index="0"
-                    style="width: 200px"
-                  />
-                  <img
-                    v-if="seg.type == 'face'"
-                    :src="`/qfaces/s${seg.data.id}.gif`"
-                    style="width: 24px"
-                  />
-                  <MarkdownMessage
-                    v-if="seg.type == 'markdown'"
-                    :md-content="seg.data.content.content || '空消息'"
-                    style="width: 300px"
-                  />
-                  <ButtonMessage
-                    v-if="seg.type == 'button' || seg.type == 'keyboard'"
-                    v-model:btn-content="seg.data.content"
-                    style="width: 300px"
-                    @btn-data="handleClickBtnMsg"
-                  />
-                </span>
-              </NormalMessage>
-              <ImageMessage
-                v-if="
-                  msg.message.length == 1 && msg.message.some((s: MessageElem) => s.type == 'image')
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :src="msg.message[0].data.file"
-                :src-list="[msg.message[0].data?.file]"
-                :initial-index="0"
-                max-width="300px"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-              <ImageMessage
-                v-if="
-                  msg.message.length == 1 && msg.message.some((s: MessageElem) => s.type == 'face')
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :src="`/qfaces/s${msg.message[0].data.id}.gif`"
-                max-width="80px"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-              <VoiceMessage
-                v-if="
-                  msg.message.length == 1 &&
-                  msg.message.some((s: MessageElem) => s.type == 'record')
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :src="msg.message[0].data.file"
-                :duration="15"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-              <VideoMessage
-                v-if="
-                  msg.message.length == 1 && msg.message.some((s: MessageElem) => s.type == 'video')
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :src="msg.message[0].data.file"
-                max-width="300px"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-              <FileMessage
-                v-if="
-                  msg.message.length == 1 && msg.message.some((s: MessageElem) => s.type == 'file')
-                "
-                :avatar="msg.sender?.avatar"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :src="msg.message[0].data.file"
-                :onright="msg.isSelf"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-                :filename="msg.message[0].data.name || '未知'"
-                :filesize="((msg.message[0].data.size || 0) / 1024 / 1024).toFixed(3) + 'MB'"
-                fileicon="/sandbox/file.png"
-                @click="downloadFile(msg)"
-              />
-              <ContactMessage
-                v-if="
-                  msg.message.length == 1 &&
-                  msg.message.some((s: MessageElem) => s.type == 'contact')
-                "
-                class="chatroom-forward"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :avatar="msg.sender?.avatar"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                :title="msg.message[0].data.id"
-                :id="msg.message[0].data.id"
-                :type="msg.message[0].data.type"
-                :onright="msg.isSelf"
-                @msg-click="handleClickShareCard(msg.message[0])"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-              <ForwardMessage
-                v-if="
-                  msg.messages &&
-                  msg.messages?.length > 0 &&
-                  msg.messages?.some((s: MessageElem) => s.type == 'node')
-                "
-                class="chatroom-forward"
-                :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
-                :avatar="msg.sender?.avatar"
-                :role="msg.sender?.role ? msg.sender?.role : ''"
-                :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
-                title="转发"
-                :contents="makeForwardPreview(msg.messages)"
-                :counts="makeForwardPreview(msg.messages).length"
-                :onright="msg.isSelf"
-                @msg-click="((devStore.qqScene = 2), (curForwardMessages = msg))"
-                @msg-operation="handleMsgOperation($event, msg, id as number)"
-                @avatar-operation="handleAvatarOperation($event, msg, id as number)"
-                @avatar-click="handleAvatarClick(msg)"
-              />
-            </div>
-            <!-- toast消息 -->
-            <div
-              v-if="msg.toast"
-              style="width: 100%"
-              :class="[multicheckIndex[id] ? 'chatroom-msg-checked' : '']"
-            >
-              <ToastMessage v-if="msg.toast.isDeleted"
-                >{{
-                  msg.sender?.card ? msg.sender?.card : msg.sender?.nickname
-                }}
-                撤回了一条消息</ToastMessage
-              >
-              <ToastMessage v-if="msg.toast.notice_time">{{ msg.toast.notice_time }}</ToastMessage>
-              <ToastMessage v-if="msg.toast.poke">{{ msg.toast.poke }}</ToastMessage>
-              <ToastMessage v-if="msg.toast.text">{{ msg.toast.text }}</ToastMessage>
-            </div>
-          </div>
-        </template>
-        <template #drawer>
-          <!-- 抽屉顶部header -->
-          <div class="fakeqq-header" style="background-color: #ffffff">
-            <el-icon class="fakeqq-header__bth" size="24" @click="handleDrawerBack"
-              ><ArrowLeft
-            /></el-icon>
-            <span class="fakeqq-header__title">
-              {{ curDrawerData.title }}
-            </span>
-            <!-- <svg-icon name="menu" width="24px" height="24px" class="fakeqq-header__bth" color="#000000" /> -->
-            <!-- 场景0-群聊设置 -->
-            <el-icon
-              v-if="curDrawerData.scene == 0 || curDrawerData.scene == 2"
-              class="fakeqq-header__bth"
-              size="24"
-              @click="handleShareGroupOrFriend"
-            >
-              <Share />
-            </el-icon>
-            <!-- 场景1-资料列表item设置 -->
-            <span
-              class="fakeqq-header__bth"
-              v-if="curDrawerData.scene == 1"
-              @click="handleSaveSettingItem"
-              style="cursor: pointer"
-            >
-              完成
-            </span>
-            <!-- 占个位 -->
-            <span
-              class="fakeqq-header__bth"
-              v-if="
-                curDrawerData.scene == 3 || curDrawerData.scene == 4 || curDrawerData.scene == 5
-              "
-              style="cursor: pointer"
-            >
-            </span>
-          </div>
-          <!-- 点击右上角菜单进入设置卡 -->
-          <GroupSetting
-            v-if="curDrawerData.scene == 0"
-            :chat_type="devStore[devStore.curAdapter].cur_message_type"
-            :role="
-              curGroup.member_list.find(
-                member => member.user_id == devStore[devStore.curAdapter].cur_self_info.user_id
-              )?.role || ''
-            "
-            @set-name="handleSettingItem"
-          />
-          <div v-if="curDrawerData.scene == 1">
-            <QQcard>
-              <el-input v-model="curSettingInputValue" />
-            </QQcard>
-          </div>
-          <div v-if="curDrawerData.scene == 2">
-            <!-- 机器人资料 -->
-            <div v-if="curDrawerData.body.member_type == 'bot'">
-              <div class="drawer-body__member__card">
-                <div class="drawer-body__member__card__bot">
-                  <img
-                    class="drawer-body__member__card__bot__avatar"
-                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.member_data.user_id}`"
-                  />
-                  <div class="drawer-body__member__card__bot__name">
-                    {{ curDrawerData.body.member_data.card }}
-                    <span class="drawer-body__member__card__bot__logo">
-                      <svg-icon name="robot" width="12px" height="12px" color="white" /> 机器人
-                    </span>
-                  </div>
-                  <div class="drawer-body__member__card__bot__desc">
-                    支持群主设置入群欢迎消息、定时消息等
-                  </div>
-                </div>
-              </div>
-              <div class="card-title">我的服务</div>
-              <QQcard>
-                <div
-                  class="card-list-item"
-                  @click="
-                    handleSettingItem({ type: 'bot_welcome', data: curDrawerData.body.bot_welcome })
-                  "
-                >
-                  <div class="card-list-item-title">
-                    <span>入群欢迎</span>
-                    <span class="card-desc">{{
-                      curDrawerData.body.bot_welcome ? '已设置' : '未设置'
-                    }}</span>
-                    <el-icon><ArrowRight /></el-icon>
-                  </div>
-                  <div class="card-list-item-bottom-desc">
-                    群主或管理员设置入群欢迎语后，当有新成员入群时，会自动@该成员，并发送欢迎语哦。
-                  </div>
-                </div>
-              </QQcard>
-            </div>
-            <!-- 好友资料 -->
-            <div v-if="curDrawerData.body.member_type == 'friend'">
-              <div class="drawer-body__member__card">
-                <div class="drawer-body__member__card__private">
-                  <img
-                    class="drawer-body__member__card__private__avatar"
-                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.friend_data.user_id}`"
-                  />
-                  <div class="drawer-body__member__card__private__info">
-                    <div class="drawer-body__member__card__private__name">
-                      {{ curDrawerData.body.friend_data.nickname }}
-                      <div class="drawer-body__member__card__private__id">
-                        QQ号：{{ curDrawerData.body.friend_data.user_id }}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="drawer-body__member__card__private__thumbup">
-                    <svg-icon
-                      name="thumbup"
-                      width="24px"
-                      height="24px"
-                      style="cursor: pointer"
-                      @click="handleThumbup"
-                    />
-                    <span class="drawer-body__member__card__private__thumbup__count">
-                      {{ curDrawerData.body.friend_data.thumbs }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div class="card-title">个人资料</div>
-              <QQcard>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'private_nickname',
-                      data: curDrawerData.body.friend_data.nickname,
-                    })
-                  "
-                >
-                  <span>昵称</span>
-                  <span class="card-desc">{{ curDrawerData.body.friend_data.nickname }}</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'private_user_id',
-                      data: curDrawerData.body.friend_data.user_id,
-                    })
-                  "
-                >
-                  <span>QQ</span>
-                  <span class="card-desc">{{ curDrawerData.body.friend_data.user_id }}</span>
-                </div>
-              </QQcard>
-              <div
-                class="chatroom-drawer-footer"
-                v-if="
-                  curDrawerData.body.friend_data.user_id ==
-                    devStore[devStore.curAdapter].cur_bot_id &&
-                  !devStore[devStore.curAdapter].friend_list.some(
-                    f => f.user_id == devStore[devStore.curAdapter].cur_self_info.user_id
-                  )
-                "
-              >
-                <div class="chatroom-drawer-footer__invite__btn">
-                  <el-button type="primary" @click="handleAddFriend">
-                    <span>加好友</span>
-                  </el-button>
-                </div>
-              </div>
-            </div>
-            <!-- 群资料 -->
-            <div
-              v-if="curDrawerData.body.member_type == 'group'"
-              style="
-                background-image: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
-                padding-top: 100px;
-              "
-            >
-              <div class="drawer-body__member__card" style="border-radius: 16px 16px 0 0">
-                <div class="drawer-body__member__card__private">
-                  <img
-                    class="drawer-body__member__card__private__avatar"
-                    :src="`https://p.qlogo.cn/gh/${curGroup.group_id}/${curGroup.group_id}/640`"
-                  />
-                  <div class="drawer-body__member__card__private__info">
-                    <div class="drawer-body__member__card__private__name">
-                      {{ curGroup.group_name }}
-                      <div class="drawer-body__member__card__private__id" style="margin-top: 10px">
-                        {{ curGroupCardData.sumCount }}人 · 群号：{{ curGroup.group_id }}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="drawer-body__member__card__private__thumbup">
-                    <svg-icon
-                      name="qrcode"
-                      width="24px"
-                      height="24px"
-                      style="cursor: pointer"
-                      @click=""
-                    />
-                  </div>
-                </div>
-                <div class="drawer-body__member__card__group" style="display: block">
-                  <div style="font-size: 12px; color: #7f7f7f; display: flex; align-items: center">
-                    <svg-icon
-                      name="clock"
-                      width="12px"
-                      height="12px"
-                      style="margin-right: 3px"
-                    ></svg-icon>
-                    建群时间: {{ curGroupCardData.createdTime }}
-                  </div>
-                  <div class="drawer-body__member__car__group__statistics" style="margin-top: 30px">
-                    <GroupStatistics
-                      :title="`活跃 ${curGroupCardData.activeCount} 人`"
-                      icon="Sunrise"
-                      :percentage="
-                        Math.round((curGroupCardData.activeCount / curGroupCardData.sumCount) * 100)
-                      "
-                      color="#EF6244"
-                    />
-                    <GroupStatistics
-                      :title="`女 ${curGroupCardData.femaleCount} 人`"
-                      icon="Female"
-                      :percentage="
-                        Math.round((curGroupCardData.femaleCount / curGroupCardData.sumCount) * 100)
-                      "
-                      color="#E05D9E"
-                    />
-                    <GroupStatistics
-                      :title="`00后 ${curGroupCardData.youngCount} 人`"
-                      icon="User"
-                      :percentage="
-                        Math.round((curGroupCardData.youngCount / curGroupCardData.sumCount) * 100)
-                      "
-                      color="#14D87C"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- 群成员资料 -->
-            <div v-if="curDrawerData.body.member_type == 'member'">
-              <div class="drawer-body__member__card">
-                <div class="drawer-body__member__card__private">
-                  <img
-                    class="drawer-body__member__card__private__avatar"
-                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.member_data.user_id}`"
-                  />
-                  <div class="drawer-body__member__card__private__info">
-                    <div class="drawer-body__member__card__private__name">
-                      {{ curDrawerData.body.member_data.nickname }}
-                      <div class="drawer-body__member__card__private__id">
-                        群昵称：{{ curDrawerData.body.member_data.card }}
-                      </div>
-                      <div class="drawer-body__member__card__private__id">
-                        QQ号：{{ curDrawerData.body.member_data.user_id }}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="drawer-body__member__card__private__thumbup">
-                    <svg-icon
-                      name="thumbup"
-                      width="24px"
-                      height="24px"
-                      style="cursor: pointer"
-                      @click="handleThumbup"
-                    />
-                    <span class="drawer-body__member__card__private__thumbup__count">
-                      {{ curDrawerData.body.member_data.thumbs }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div class="card-title">个人资料</div>
-              <QQcard>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'private_sex',
-                      data: curDrawerData.body.member_data.sex,
-                    })
-                  "
-                >
-                  <span>性别</span>
-                  <span class="card-desc">male | female | unknow</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'private_age',
-                      data: curDrawerData.body.member_data.age,
-                    })
-                  "
-                >
-                  <span>年龄</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.age }}</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'private_area',
-                      data: curDrawerData.body.member_data.area,
-                    })
-                  "
-                >
-                  <span>所在地</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.area }}</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'group_level',
-                      data: curDrawerData.body.member_data.level,
-                    })
-                  "
-                >
-                  <span>群聊等级</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.level }}</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'group_title',
-                      data: curDrawerData.body.member_data.title,
-                    })
-                  "
-                >
-                  <span>群专属头衔</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.title }}</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'group_role',
-                      data: curDrawerData.body.member_data.role,
-                    })
-                  "
-                >
-                  <span>群聊角色</span>
-                  <span class="card-desc">owner | admin | member | bot</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'group_join_time',
-                      data: curDrawerData.body.member_data.join_time,
-                    })
-                  "
-                >
-                  <span>加群时间</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.join_time }}</span>
-                  <!--<el-icon><ArrowRight /></el-icon>-->
-                </div>
-                <div class="card-list-divider"></div>
-                <div
-                  class="card-list-item-flex"
-                  @click="
-                    handleSettingItem({
-                      type: 'group_last_sent_time',
-                      data: curDrawerData.body.member_data.last_sent_time,
-                    })
-                  "
-                >
-                  <span>最近发言时间</span>
-                  <span class="card-desc">{{ curDrawerData.body.member_data.last_sent_time }}</span>
-                  <!--<el-icon><ArrowRight /></el-icon>-->
-                </div>
-              </QQcard>
-            </div>
-          </div>
-          <!-- 群成员邀请列表 -->
-          <div v-if="curDrawerData.scene == 3">
-            <div
+              v-show="(isSearchBarFocused && row.searched) || !isSearchBarFocused"
               class="message-room-list"
-              v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
-              :key="index"
-            >
-              <div class="chatroom-multicheck-box" style="width: 50px">
-                <el-icon
-                  class="chatroom-multicheck-icon-checked"
-                  v-if="multicheckIndex[index]"
-                  color="#0099FF"
-                  size="24"
-                  @click="handleCheckFriend(index)"
-                  ><CircleCheckFilled
-                /></el-icon>
-                <el-icon
-                  class="chatroom-multicheck-icon-unchecked"
-                  v-if="!multicheckIndex[index]"
-                  color="#C7C7C7"
-                  size="24"
-                  @click="handleCheckFriend(index)"
-                  ><Remove
-                /></el-icon>
-              </div>
-              <img
-                class="message-room-avatar"
-                :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
-              />
-              <div class="message-room-info">
-                <div
-                  class="message-room-info-top"
-                  style="height: 100%; display: flex; align-items: center"
-                >
-                  <span style="font-size: 14px">{{ row.nickname }}</span>
-                </div>
-              </div>
-            </div>
-            <div class="chatroom-drawer-footer">
-              <div class="chatroom-drawer-footer__invite__btn">
-                <el-button
-                  type="primary"
-                  :disabled="isCheckedMembers.length == Object.keys(multicheckIndex).length"
-                  @click="handleSettingItem({ type: 'add-group-member', data: {} })"
-                  >立即邀请
-                  <span v-if="isCheckedMembers.length < Object.keys(multicheckIndex).length">{{
-                    '(' + (Object.keys(multicheckIndex).length - isCheckedMembers.length) + ')'
-                  }}</span>
-                </el-button>
-              </div>
-            </div>
-          </div>
-          <!-- 群成员移除列表 -->
-          <div v-if="curDrawerData.scene == 4">
-            <div
-              class="message-room-list"
-              v-for="(row, index) in curGroup.member_list"
-              :key="index"
-            >
-              <div class="chatroom-multicheck-box" style="width: 50px">
-                <el-icon
-                  class="chatroom-multicheck-icon-checked"
-                  v-if="multicheckIndex[index]"
-                  color="#0099FF"
-                  size="24"
-                  @click="handleCheckGroupMember(index)"
-                  ><CircleCheckFilled
-                /></el-icon>
-                <el-icon
-                  class="chatroom-multicheck-icon-unchecked"
-                  v-if="!multicheckIndex[index]"
-                  color="#C7C7C7"
-                  size="24"
-                  @click="handleCheckGroupMember(index)"
-                  ><Remove
-                /></el-icon>
-              </div>
-              <img
-                class="message-room-avatar"
-                :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
-              />
-              <div class="message-room-info">
-                <div
-                  class="message-room-info-top"
-                  style="height: 100%; display: flex; align-items: center"
-                >
-                  <span style="font-size: 14px">{{ row.nickname }}</span>
-                </div>
-              </div>
-            </div>
-            <div class="chatroom-drawer-footer">
-              <div class="chatroom-drawer-footer__invite__btn">
-                <el-button
-                  type="primary"
-                  :disabled="Object.keys(multicheckIndex).length == 0"
-                  @click="handleSettingItem({ type: 'remove-group-member', data: {} })"
-                  >移除
-                  <span v-if="Object.keys(multicheckIndex).length > 0">{{
-                    '(' + Object.keys(multicheckIndex).length + ')'
-                  }}</span>
-                </el-button>
-              </div>
-            </div>
-          </div>
-          <!-- 群/好友选择列表 -->
-          <div v-if="curDrawerData.scene == 5">
-            <div
-              class="message-room-list"
-              v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
-              :key="index"
-              @click="handleClickGroupOrFriend(row)"
-            >
-              <img
-                class="message-room-avatar"
-                :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
-              />
-              <div class="message-room-info">
-                <div
-                  class="message-room-info-top"
-                  style="height: 100%; display: flex; align-items: center"
-                >
-                  <span style="font-size: 14px">{{ row.nickname }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div
-              class="message-room-list"
+              :class="[
+                devStore[devStore.curAdapter].cur_message_type == 'group' &&
+                devStore[devStore.curAdapter].cur_group_id == row.group_id
+                  ? 'message-room-list-selected'
+                  : '',
+              ]"
               v-for="(row, index) in devStore[devStore.curAdapter].group_list"
               :key="index"
-              @click="handleClickGroupOrFriend(row)"
+              @click="handleClickMsgsList(row)"
             >
               <img
                 class="message-room-avatar"
                 :src="`https://p.qlogo.cn/gh/${row.group_id}/${row.group_id}/640`"
               />
               <div class="message-room-info">
-                <div
-                  class="message-room-info-top"
-                  style="height: 100%; display: flex; align-items: center"
-                >
+                <div class="message-room-info-top">
                   <span class="message-room-info-top-content">{{ row.group_name }}</span>
+                  <span style="font-size: 12px">
+                    {{
+                      getFormatDate(
+                        new Date((row.msg_queue?.[row.msg_queue.length - 1]?.time || 0) * 1000),
+                        3
+                      )
+                    }}
+                  </span>
+                </div>
+                <div class="message-room-info-bottom">
+                  <div class="message-room-info-bottom-content">
+                    {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
+                    <span v-if="row.msg_queue.length > 0"></span>
+                    {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
+                  </div>
+                  <el-badge
+                    class="item"
+                    v-if="row.msg_queue.length > 0"
+                    :value="row.msg_queue.length"
+                    :max="99"
+                    style="transform: scale(0.9)"
+                  >
+                  </el-badge>
+                </div>
+              </div>
+            </div>
+
+            <!-- 私聊消息列表 -->
+            <div
+              v-show="(isSearchBarFocused && row.searched) || !isSearchBarFocused"
+              v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
+              :key="index"
+              class="message-room-list"
+              :class="[
+                devStore[devStore.curAdapter].cur_message_type == 'private' &&
+                devStore[devStore.curAdapter].cur_private_id == row.user_id
+                  ? 'message-room-list-selected'
+                  : '',
+              ]"
+              @click="handleClickMsgsList(row)"
+            >
+              <img
+                class="message-room-avatar"
+                :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
+              />
+              <div class="message-room-info">
+                <div class="message-room-info-top">
+                  <span class="message-room-info-top-content">{{ row.nickname }}</span>
+                  <span style="font-size: 12px">
+                    {{
+                      getFormatDate(
+                        new Date((row.msg_queue[row.msg_queue.length - 1]?.time || 0) * 1000),
+                        3
+                      )
+                    }}
+                  </span>
+                </div>
+                <div class="message-room-info-bottom">
+                  <div class="message-room-info-bottom-content">
+                    {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.nickname }}
+                    <span v-if="row.msg_queue.length > 0"></span>
+                    {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
+                  </div>
+                  <el-badge
+                    class="item"
+                    v-if="row.msg_queue.length > 0"
+                    :value="row.msg_queue.length"
+                    :max="99"
+                    style="transform: scale(0.9)"
+                  >
+                  </el-badge>
                 </div>
               </div>
             </div>
           </div>
-        </template>
-        <!-- at触发时弹出列表 -->
-        <template #atlist v-if="devStore[devStore.curAdapter].cur_message_type == 'group'">
-          <div class="fakeqq-footer__members__list">
-            <div
-              class="fakeqq-footer__members__list__item"
-              v-for="(member, memberId) in (curGroup as groupInfoType)?.member_list"
-              :key="memberId"
-              @click="
-                chatWindowRef.inputValue =
-                  chatWindowRef.inputValue.replace('@', '') + `[CQ:at,qq=${member.user_id}]`
-              "
-            >
-              <img
-                class="members-item-avatar"
-                :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${member.user_id}`"
-              />
-              <div class="members-item-nickname">
-                {{ member.card ?? member.nickname }}
+          <!-- 联系人列表 -->
+          <div v-if="curTabbarBtn == 'contacts' && curHomeScene == 'tabbar'" class="contacts-list">
+            <el-button class="contacts-friends-manager-btn">
+              <el-icon><Avatar /></el-icon>好友管理器
+            </el-button>
+            <div class="contacts-notice">
+              <div class="contacts-notice-item">
+                <span>好友通知</span><el-icon><ArrowRight /></el-icon>
+              </div>
+              <div class="contacts-notice-item">
+                <span>群通知</span><el-icon><ArrowRight /></el-icon>
+              </div>
+            </div>
+            <div class="contacts-tab">
+              <SildeTab @change="curActiveTab = $event" />
+              <!-- 好友 -->
+              <el-collapse v-if="curActiveTab == 0" v-model="activeNames" @change="handleChange">
+                <el-collapse-item title="机器人" name="1">
+                  <!-- 机器人列表 -->
+                  <div
+                    class="message-room-list"
+                    v-for="(row, index) in devStore.botsInfo"
+                    :key="index"
+                  >
+                    <img
+                      class="message-room-avatar"
+                      :src="row.avatarUrl"
+                      @click="devStore.qqScene = 1"
+                    />
+                    <div class="message-room-info">
+                      <div class="message-room-info-top">
+                        <span style="font-size: 14px">{{ row.nickname }}</span>
+                        <!-- <span style="font-size: 12px;">{{ row.botRunTime }}</span> -->
+                      </div>
+                      <div class="message-room-info-bottom">
+                        <span style="font-size: 12px">{{ row.platform }}</span>
+                        <!-- <el-badge :value="100" :max="99" class="item"></el-badge> -->
+                      </div>
+                    </div>
+                  </div>
+                </el-collapse-item>
+                <el-collapse-item title="我的好友" name="2">
+                  <!-- 好友列表 -->
+                  <div
+                    class="message-room-list"
+                    v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
+                    :key="index"
+                    @click="devStore.qqScene = 1"
+                  >
+                    <img
+                      class="message-room-avatar"
+                      :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
+                    />
+                    <div class="message-room-info">
+                      <div class="message-room-info-top">
+                        <span style="font-size: 14px"
+                          >{{ row.nickname }}
+                          <span
+                            v-if="devStore[devStore.curAdapter].cur_bot_id == row.user_id"
+                            style="
+                              font-size: 10px;
+                              background-color: orange;
+                              border-radius: 3px;
+                              padding: 1px 3px;
+                            "
+                          >
+                            <svg-icon name="robot" width="12px" height="12px" color="white" />Bot
+                          </span>
+                        </span>
+                      </div>
+                      <div class="message-room-info-bottom">
+                        <span style="font-size: 12px; color: #7f7f7f">[手机在线]</span>
+                      </div>
+                    </div>
+                    <div
+                      v-if="devStore[devStore.curAdapter].cur_bot_id != row.user_id"
+                      style="margin-right: 5px"
+                    >
+                      <el-popconfirm
+                        :title="`将切换此虚拟好友为Bot,是否继续？`"
+                        @confirm="handleCheckoutBot(index)"
+                      >
+                        <template #reference>
+                          <el-button size="small">设为Bot</el-button>
+                        </template>
+                      </el-popconfirm>
+                    </div>
+                  </div>
+                </el-collapse-item>
+              </el-collapse>
+              <!-- 群聊 -->
+              <el-collapse v-if="curActiveTab == 1" v-model="activeNames" @change="handleChange">
+                <el-collapse-item title="置顶群聊" name="1"> </el-collapse-item>
+                <el-collapse-item title="我创建的群聊" name="2">
+                  <div
+                    class="message-room-list"
+                    v-for="(row, index) in devStore[devStore.curAdapter].group_list.filter(group =>
+                      group.member_list.some(
+                        member =>
+                          member.user_id == devStore[devStore.curAdapter].cur_self_info.user_id &&
+                          member.role == 'owner'
+                      )
+                    )"
+                    :key="index"
+                    @click="handleClickMsgsList(row)"
+                  >
+                    <img
+                      class="message-room-avatar"
+                      :src="`https://p.qlogo.cn/gh/${row.group_id}/${row.group_id}/640`"
+                    />
+                    <div class="message-room-info">
+                      <div class="message-room-info-top">
+                        <span class="message-room-info-top-content">{{ row.group_name }}</span>
+                        <span style="font-size: 12px">
+                          {{
+                            getFormatDate(
+                              new Date(row.msg_queue?.[row?.msg_queue?.length - 1]!.time * 1000),
+                              3
+                            )
+                          }}
+                        </span>
+                      </div>
+                      <div class="message-room-info-bottom">
+                        <div class="message-room-info-bottom-content">
+                          {{ row.msg_queue[row.msg_queue.length - 1]?.sender?.card }}
+                          <span v-if="row.msg_queue.length > 0"></span>
+                          {{ formatMessagePreview(row.msg_queue[row.msg_queue.length - 1]) }}
+                        </div>
+                        <el-badge
+                          class="item"
+                          v-if="row.msg_queue.length > 0"
+                          :value="row.msg_queue.length"
+                          :max="99"
+                        >
+                        </el-badge>
+                      </div>
+                    </div>
+                  </div>
+                </el-collapse-item>
+              </el-collapse>
+            </div>
+          </div>
+
+          <!-- 设置 -->
+          <div
+            v-if="curTabbarBtn == 'settings' && curHomeScene == 'tabbar'"
+            class="contacts-list"
+            style="height: 100%; background-color: #f2f2f2; border: 0.1px solid #f2f2f2"
+          >
+            <QQcard>
+              <div class="card-list-item-flex">
+                <span style="font-size: 13px">本地消息缓存(暂未开放)</span>
+                <span class="card-desc">
+                  <el-switch
+                    disabled
+                    v-model="devStore[devStore.curAdapter].settings.local_storage"
+                    class="ml-2"
+                    size="small"
+                  />
+                </span>
+              </div>
+              <div class="card-list-divider"></div>
+              <div class="card-list-item-flex">
+                <span style="font-size: 13px">启用心跳</span>
+                <span class="card-desc">
+                  <el-switch
+                    v-model="devStore[devStore.curAdapter].settings.heart_beat"
+                    class="ml-2"
+                    size="small"
+                  />
+                </span>
+              </div>
+              <div class="card-list-divider"></div>
+              <div class="card-list-item-flex">
+                <span style="font-size: 13px">连接地址</span>
+                <span class="card-desc" style="width: calc(100% - 70px)">
+                  <el-input
+                    v-model="devStore[devStore.curAdapter].settings.ws_forward_address"
+                    placeholder="其它onebot正向Ws地址，不需要请勿填"
+                    size="small"
+                  />
+                </span>
+              </div>
+              <div class="card-list-divider"></div>
+              <div class="card-list-item-flex">
+                <span style="font-size: 13px">清空本地消息</span>
+                <span class="card-desc">
+                  <el-popconfirm
+                    :title="`即将清空所有本地消息存储,是否继续？`"
+                    @confirm="handleClearAllMsgs"
+                  >
+                    <template #reference>
+                      <el-button size="small">清空</el-button>
+                    </template>
+                  </el-popconfirm>
+                </span>
+              </div>
+              <div class="card-list-divider"></div>
+              <div class="card-list-item-flex">
+                <span style="font-size: 13px">重置沙盒默认数据</span>
+                <span class="card-desc">
+                  <el-popconfirm
+                    :title="`即将初始化所有群聊或私聊数据,是否继续？`"
+                    @confirm="handleResetSandbox"
+                  >
+                    <template #reference>
+                      <el-button size="small">重置</el-button>
+                    </template>
+                  </el-popconfirm>
+                </span>
+              </div>
+            </QQcard>
+          </div>
+
+          <!-- ----------------以下是消息栏创建管理群聊板块------------------ -->
+          <!-- 创建群 -->
+          <div
+            v-if="curHomeScene == 'group-create'"
+            style="background-color: #f5f4f2; height: 100%; position: relative"
+          >
+            <div class="fakeqq-header" style="background-color: #ffffff">
+              <el-icon class="fakeqq-header__bth" size="24" @click="handleHomeBack"
+                ><ArrowLeft
+              /></el-icon>
+            </div>
+
+            <div class="fakeqq-title-group-add" style="font-weight: 600px; margin: 20px">
+              群名称和群头像
+            </div>
+
+            <QQcard>
+              <div class="card-list-item-flex">
+                <span style="width: 100px">群名称</span>
+                <el-input
+                  v-model="curNewGroupInfo.group_name"
+                  placeholder="填写群名称 (2-32个字)"
+                ></el-input>
+              </div>
+            </QQcard>
+
+            <QQcard>
+              <div class="card-list-item-flex">
+                <span style="width: 100px">群头像</span>
+                <el-input
+                  v-model="curNewGroupInfo.group_avatar"
+                  placeholder="填写QQ群号可自动使用该群头像"
+                ></el-input>
+              </div>
+            </QQcard>
+
+            <div class="chatroom-drawer-footer">
+              <div class="chatroom-drawer-footer__invite__btn">
+                <el-button
+                  type="primary"
+                  :disabled="!curNewGroupInfo.group_name"
+                  @click="handleSettingItem({ type: 'add_group', data: curNewGroupInfo })"
+                >
+                  <span>立即创建</span>
+                </el-button>
+              </div>
+            </div>
+          </div>
+          <!-- 创建好友 -->
+          <div
+            v-if="curHomeScene == 'friend-create'"
+            style="background-color: #f5f4f2; height: 100%; position: relative"
+          >
+            <div class="fakeqq-header" style="background-color: #ffffff">
+              <el-icon class="fakeqq-header__bth" size="24" @click="handleHomeBack"
+                ><ArrowLeft
+              /></el-icon>
+            </div>
+
+            <div class="fakeqq-title-group-add" style="font-weight: 600px; margin: 20px">
+              好友昵称和头像
+            </div>
+
+            <QQcard>
+              <div class="card-list-item-flex">
+                <span style="width: 100px">好友昵称</span>
+                <el-input
+                  v-model="curNewGroupInfo.group_name"
+                  placeholder="填写好友昵称"
+                ></el-input>
+              </div>
+            </QQcard>
+
+            <QQcard>
+              <div class="card-list-item-flex">
+                <span style="width: 100px">好友头像</span>
+                <el-input
+                  v-model="curNewGroupInfo.group_avatar"
+                  placeholder="填写真实QQ号可自动使用该头像"
+                ></el-input>
+              </div>
+            </QQcard>
+
+            <div class="chatroom-drawer-footer">
+              <div class="chatroom-drawer-footer__invite__btn">
+                <el-button
+                  type="primary"
+                  :disabled="!curNewGroupInfo.group_name"
+                  @click="handleSettingItem({ type: 'add_friend', data: curNewGroupInfo })"
+                >
+                  <span>立即创建</span>
+                </el-button>
               </div>
             </div>
           </div>
         </template>
-        <!-- 输入框底部弹出工具栏 -->
-        <template #tools>
-          <!-- 录音 -->
-          <div v-if="curFooterBtn == 'audio'">
-            <RecorderButton @audio-url="handleAudioRecorded" />
+
+        <template #main>
+          <div class="msglist-main-empty" v-if="devStore.qqScene == 0">
+            <div class="empty-icon"><ChatDotRound /></div>
+            <div class="empty-title">沙箱</div>
+            <div class="empty-desc">选择左侧会话，开始调试机器人</div>
           </div>
-          <!-- qq表情 -->
-          <div v-if="curFooterBtn == 'face'">
-            <div class="face-box">
-              <el-image
-                class="face-image"
-                v-for="face in faceData"
-                :key="face.QSid"
-                :src="`/qfaces-static/s${face.QSid}.png`"
-                @click="chatWindowRef.inputValue += `[CQ:face,id=${face.QSid}]`"
-              />
-            </div>
-          </div>
-          <!-- 文件上传 -->
-          <div
-            v-if="curFooterBtn == 'file'"
-            :style="{
-              width: '100%',
-              height: '160px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }"
+          <!-- <Chatroom class="chatroom" /> -->
+          <QQWindow
+            class="chatroom"
+            v-if="devStore.qqScene == 1"
+            ref="chatWindowRef"
+            :title="
+              devStore[devStore.curAdapter].cur_message_type == 'group'
+                ? (curGroup as groupInfoType)?.group_name
+                : curPrivate.nickname
+            "
+            :count="
+              devStore[devStore.curAdapter].cur_message_type == 'group'
+                ? (curGroup as groupInfoType)?.member_list?.length
+                : ''
+            "
+            :msgs_length="curMsgQueue.length"
+            :header_visible="chatHeaderVisible"
+            :footer_type="footer_type"
+            :footerview_visible="footerview_visible"
+            :input_disabled="input_disabled"
+            @connect-ws="connectWs"
+            @send-input="sendMessage($event)"
+            @go-setting="handleDrawerOpenOrClose"
+            @multi-check="handleMultiMsgs"
+            @footer-btn="
+              ((curFooterBtn = $event),
+              $event == 'none' ? (footerview_visible = false) : (footerview_visible = true))
+            "
           >
-            <el-upload
-              class="fakeqq-footer__uploader"
-              action="/api/sandbox/upload"
-              multiple
-              drag
-              ref="uploadRef"
-              v-model:file-list="fileList"
-              :show-file-list="true"
-              :on-preview="handleFilePreview"
-              :on-success="handleUploadSuccess"
-              :before-upload="handleUpload"
-              :auto-upload="false"
-            >
-              <el-icon class="el-icon--upload"><Plus /></el-icon>
-            </el-upload>
-            <el-button
-              type="primary"
-              size="default"
-              @click="confirmUpload"
-              style="margin-left: 20px"
-            >
-              确认提交
-            </el-button>
-          </div>
-        </template>
-      </QQWindow>
-      <!-- 合并转发 -->
-      <QQWindow
-        class="chatroom"
-        v-if="devStore.qqScene == 2"
-        :title="curForwardMessages.sender?.nickname"
-        footer_type="none"
-      >
-        <template #chat>
-          <div
-            v-for="(node, nodeId) in curForwardMessages.messages"
-            :key="nodeId"
-            style="display: flex"
-          >
-            <div v-if="node.type == 'node'" style="width: 100%">
-              <NormalMessage
-                v-if="
-                  node.data.content.some(
-                    (s: MessageElem) =>
-                      s.type == 'text' ||
-                      s.type == 'at' ||
-                      s.type == 'button' ||
-                      s.type == 'keyboard' ||
-                      s.type == 'markdown' ||
-                      node.data.content.length > 1
-                  )
-                "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
+            <template #chat>
+              <div
+                v-for="(msg, id) in curMsgQueue as any"
+                :key="id"
+                style="display: flex; width: 100%"
               >
-                <span v-for="(seg, segId) in node.data?.content">
-                  <span v-if="seg.type == 'at'" style="color: blue"> @{{ seg.data.qq }} </span>
-                  <pre
-                    v-if="seg.type == 'text'"
-                    style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit"
-                    >{{ seg.data.text }}</pre
+                <div v-if="isMultiCheckMode == true && !msg.toast" class="chatroom-multicheck-box">
+                  <el-icon
+                    class="chatroom-multicheck-icon-checked"
+                    v-if="multicheckIndex[id]"
+                    color="#0099FF"
+                    size="24"
+                    @click="handleMultiCheck(id as number)"
+                    ><CircleCheckFilled
+                  /></el-icon>
+                  <el-icon
+                    class="chatroom-multicheck-icon-unchecked"
+                    v-if="!multicheckIndex[id]"
+                    color="#C7C7C7"
+                    size="24"
+                    @click="handleMultiCheck(id as number)"
+                    ><Remove
+                  /></el-icon>
+                </div>
+                <!-- 机器人消息 -->
+                <div
+                  v-if="
+                    ((msg?.message && msg?.message?.length > 0) || msg.messages?.length > 0) &&
+                    !msg.toast
+                  "
+                  :class="[multicheckIndex[id] ? 'chatroom-msg-checked' : '']"
+                  style="width: 100%"
+                >
+                  <NormalMessage
+                    v-if="
+                      msg.message.some(
+                        (s: MessageElem) =>
+                          s.type == 'text' ||
+                          s.type == 'at' ||
+                          s.type == 'button' ||
+                          s.type == 'keyboard' ||
+                          s.type == 'markdown' ||
+                          msg.message.length > 1
+                      )
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
                   >
-                  <el-image
-                    v-if="seg.type == 'image'"
-                    :src="seg.data.file"
-                    :preview-src-list="[seg.data.file]"
+                    <span v-for="(seg, segId) in msg.message">
+                      <QuoteMessage
+                        v-if="seg.type == 'reply'"
+                        :name="
+                          quoteMsgs[seg.data.id]?.sender.card ??
+                          quoteMsgs[seg.data.id]!.sender.nickname
+                        "
+                        :time="getFormatDate(new Date(quoteMsgs[seg.data.id]!.time * 1000), 2)"
+                      >
+                        <div
+                          v-for="(quote, quoteId) in quoteMsgs[seg.data.id]!.message"
+                          :key="quoteId"
+                        >
+                          <div v-if="quote.type == 'text'">{{ quote.data.text }}</div>
+                          <el-image
+                            v-else-if="quote.type == 'image'"
+                            :src="quote.data.file as string"
+                            :preview-src-list="[quote.data.file as string]"
+                            :initial-index="0"
+                            style="width: 150px"
+                          />
+                          <div v-else>{{ makeScheme(quote) }}</div>
+                        </div>
+                      </QuoteMessage>
+                      <span v-if="seg.type == 'at'" style="color: blue">
+                        @{{
+                          msg.group_id
+                            ? curGroup.member_list.find(member => member.user_id == seg.data.qq)
+                                ?.card
+                            : curPrivate.nickname
+                        }}
+                      </span>
+                      <pre
+                        v-if="seg.type == 'text'"
+                        style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit"
+                        >{{ seg.data.text }}</pre
+                      >
+                      <el-image
+                        v-if="seg.type == 'image'"
+                        :src="seg.data.file"
+                        :preview-src-list="[seg.data.file]"
+                        :initial-index="0"
+                        style="width: 200px"
+                      />
+                      <img
+                        v-if="seg.type == 'face'"
+                        :src="`/qfaces/s${seg.data.id}.gif`"
+                        style="width: 24px"
+                      />
+                      <MarkdownMessage
+                        v-if="seg.type == 'markdown'"
+                        :md-content="seg.data.content.content || '空消息'"
+                        style="width: 300px"
+                      />
+                      <ButtonMessage
+                        v-if="seg.type == 'button' || seg.type == 'keyboard'"
+                        v-model:btn-content="seg.data.content"
+                        style="width: 300px"
+                        @btn-data="handleClickBtnMsg"
+                      />
+                    </span>
+                  </NormalMessage>
+                  <ImageMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'image')
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :src="msg.message[0].data.file"
+                    :src-list="[msg.message[0].data?.file]"
                     :initial-index="0"
-                    style="width: 200px"
+                    max-width="300px"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
                   />
-                  <img
-                    v-if="seg.type == 'face'"
-                    :src="`/qfaces/s${seg.data.id}.gif`"
-                    style="width: 24px"
+                  <ImageMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'face')
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :src="`/qfaces/s${msg.message[0].data.id}.gif`"
+                    max-width="80px"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
                   />
-                  <MarkdownMessage
-                    v-if="seg.type == 'markdown'"
-                    :md-content="seg.data.content.content || '空消息'"
-                    style="width: 300px"
+                  <VoiceMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'record')
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :src="msg.message[0].data.file"
+                    :duration="15"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
                   />
-                  <ButtonMessage
-                    v-if="seg.type == 'button' || seg.type == 'keyboard'"
-                    v-model:btn-content="seg.data.content"
-                    style="width: 300px"
-                    @btn-data="handleClickBtnMsg"
+                  <VideoMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'video')
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :src="msg.message[0].data.file"
+                    max-width="300px"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
                   />
+                  <FileMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'file')
+                    "
+                    :avatar="msg.sender?.avatar"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :src="msg.message[0].data.file"
+                    :onright="msg.isSelf"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
+                    :filename="msg.message[0].data.name || '未知'"
+                    :filesize="((msg.message[0].data.size || 0) / 1024 / 1024).toFixed(3) + 'MB'"
+                    fileicon="/sandbox/file.png"
+                    @click="downloadFile(msg)"
+                  />
+                  <ContactMessage
+                    v-if="
+                      msg.message.length == 1 &&
+                      msg.message.some((s: MessageElem) => s.type == 'contact')
+                    "
+                    class="chatroom-forward"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :avatar="msg.sender?.avatar"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    :title="msg.message[0].data.id"
+                    :id="msg.message[0].data.id"
+                    :type="msg.message[0].data.type"
+                    :onright="msg.isSelf"
+                    @msg-click="handleClickShareCard(msg.message[0])"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
+                  />
+                  <ForwardMessage
+                    v-if="
+                      msg.messages &&
+                      msg.messages?.length > 0 &&
+                      msg.messages?.some((s: MessageElem) => s.type == 'node')
+                    "
+                    class="chatroom-forward"
+                    :name="msg.sender?.card ? msg.sender?.card : msg.sender?.nickname"
+                    :avatar="msg.sender?.avatar"
+                    :role="msg.sender?.role ? msg.sender?.role : ''"
+                    :role_title="`${msg.sender?.level} ${msg.sender?.title ? msg.sender?.title : roleMap[msg.sender?.role]}`"
+                    title="转发"
+                    :contents="makeForwardPreview(msg.messages)"
+                    :counts="makeForwardPreview(msg.messages).length"
+                    :onright="msg.isSelf"
+                    @msg-click="((devStore.qqScene = 2), (curForwardMessages = msg))"
+                    @msg-operation="handleMsgOperation($event, msg, id as number)"
+                    @avatar-operation="handleAvatarOperation($event, msg, id as number)"
+                    @avatar-click="handleAvatarClick(msg)"
+                  />
+                </div>
+                <!-- toast消息 -->
+                <div
+                  v-if="msg.toast"
+                  style="width: 100%"
+                  :class="[multicheckIndex[id] ? 'chatroom-msg-checked' : '']"
+                >
+                  <ToastMessage v-if="msg.toast.isDeleted"
+                    >{{
+                      msg.sender?.card ? msg.sender?.card : msg.sender?.nickname
+                    }}
+                    撤回了一条消息</ToastMessage
+                  >
+                  <ToastMessage v-if="msg.toast.notice_time">{{
+                    msg.toast.notice_time
+                  }}</ToastMessage>
+                  <ToastMessage v-if="msg.toast.poke">{{ msg.toast.poke }}</ToastMessage>
+                  <ToastMessage v-if="msg.toast.text">{{ msg.toast.text }}</ToastMessage>
+                </div>
+              </div>
+            </template>
+            <template #drawer>
+              <!-- 抽屉顶部header -->
+              <div class="fakeqq-header" style="background-color: #ffffff">
+                <el-icon class="fakeqq-header__bth" size="24" @click="handleDrawerBack"
+                  ><ArrowLeft
+                /></el-icon>
+                <span class="fakeqq-header__title">
+                  {{ curDrawerData.title }}
                 </span>
-              </NormalMessage>
-              <ImageMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'image')
+                <!-- <svg-icon name="menu" width="24px" height="24px" class="fakeqq-header__bth" color="#000000" /> -->
+                <!-- 场景0-群聊设置 -->
+                <el-icon
+                  v-if="curDrawerData.scene == 0 || curDrawerData.scene == 2"
+                  class="fakeqq-header__bth"
+                  size="24"
+                  @click="handleShareGroupOrFriend"
+                >
+                  <Share />
+                </el-icon>
+                <!-- 场景1-资料列表item设置 -->
+                <span
+                  class="fakeqq-header__bth"
+                  v-if="curDrawerData.scene == 1"
+                  @click="handleSaveSettingItem"
+                  style="cursor: pointer"
+                >
+                  完成
+                </span>
+                <!-- 占个位 -->
+                <span
+                  class="fakeqq-header__bth"
+                  v-if="
+                    curDrawerData.scene == 3 || curDrawerData.scene == 4 || curDrawerData.scene == 5
+                  "
+                  style="cursor: pointer"
+                >
+                </span>
+              </div>
+              <!-- 点击右上角菜单进入设置卡 -->
+              <GroupSetting
+                v-if="curDrawerData.scene == 0"
+                :chat_type="devStore[devStore.curAdapter].cur_message_type"
+                :role="
+                  curGroup.member_list.find(
+                    member => member.user_id == devStore[devStore.curAdapter].cur_self_info.user_id
+                  )?.role || ''
                 "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
-                :src="node.data.content[0].data.file"
-                :src-list="[node.data.content[0].data.file]"
-                :initial-index="0"
-                max-width="300px"
+                @set-name="handleSettingItem"
               />
-              <ImageMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'face')
-                "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
-                :src="`/qfaces/s${node.data.content[0].data.id}.gif`"
-                max-width="80px"
-              />
-              <VoiceMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'record')
-                "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
-                :src="node.data.content[0].data.file"
-                :duration="15"
-              />
-              <VideoMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'video')
-                "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
-                :src="node.data.content[0].data.file"
-                max-width="300px"
-              />
-              <FileMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'file')
-                "
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                :name="node.data?.name"
-                role="member"
-                role_title="LV1"
-                :src="node.data.content[0].data.file"
-                :filename="node.data.content[0].data.name || '未知'"
-                :filesize="((node.data.content[0].data.size || 0) / 1024 / 1024).toFixed(3) + 'MB'"
-                fileicon="/sandbox/file.png"
-              />
-              <ContactMessage
-                v-if="
-                  node.data.content.length == 1 &&
-                  node.data.content.some((s: MessageElem) => s.type == 'contact')
-                "
-                class="chatroom-forward"
-                :name="node.data?.name"
-                :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
-                role="member"
-                role_title="LV1"
-                :title="node.data.content[0].data.id"
-                :id="node.data.content[0].data.id"
-                :type="node.data.content[0].data.type"
-              />
-            </div>
-          </div>
+              <div v-if="curDrawerData.scene == 1">
+                <QQcard>
+                  <el-input v-model="curSettingInputValue" />
+                </QQcard>
+              </div>
+              <div v-if="curDrawerData.scene == 2">
+                <!-- 机器人资料 -->
+                <div v-if="curDrawerData.body.member_type == 'bot'">
+                  <div class="drawer-body__member__card">
+                    <div class="drawer-body__member__card__bot">
+                      <img
+                        class="drawer-body__member__card__bot__avatar"
+                        :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.member_data.user_id}`"
+                      />
+                      <div class="drawer-body__member__card__bot__name">
+                        {{ curDrawerData.body.member_data.card }}
+                        <span class="drawer-body__member__card__bot__logo">
+                          <svg-icon name="robot" width="12px" height="12px" color="white" /> 机器人
+                        </span>
+                      </div>
+                      <div class="drawer-body__member__card__bot__desc">
+                        支持群主设置入群欢迎消息、定时消息等
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-title">我的服务</div>
+                  <QQcard>
+                    <div
+                      class="card-list-item"
+                      @click="
+                        handleSettingItem({
+                          type: 'bot_welcome',
+                          data: curDrawerData.body.bot_welcome,
+                        })
+                      "
+                    >
+                      <div class="card-list-item-title">
+                        <span>入群欢迎</span>
+                        <span class="card-desc">{{
+                          curDrawerData.body.bot_welcome ? '已设置' : '未设置'
+                        }}</span>
+                        <el-icon><ArrowRight /></el-icon>
+                      </div>
+                      <div class="card-list-item-bottom-desc">
+                        群主或管理员设置入群欢迎语后，当有新成员入群时，会自动@该成员，并发送欢迎语哦。
+                      </div>
+                    </div>
+                  </QQcard>
+                </div>
+                <!-- 好友资料 -->
+                <div v-if="curDrawerData.body.member_type == 'friend'">
+                  <div class="drawer-body__member__card">
+                    <div class="drawer-body__member__card__private">
+                      <img
+                        class="drawer-body__member__card__private__avatar"
+                        :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.friend_data.user_id}`"
+                      />
+                      <div class="drawer-body__member__card__private__info">
+                        <div class="drawer-body__member__card__private__name">
+                          {{ curDrawerData.body.friend_data.nickname }}
+                          <div class="drawer-body__member__card__private__id">
+                            QQ号：{{ curDrawerData.body.friend_data.user_id }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="drawer-body__member__card__private__thumbup">
+                        <svg-icon
+                          name="thumbup"
+                          width="24px"
+                          height="24px"
+                          style="cursor: pointer"
+                          @click="handleThumbup"
+                        />
+                        <span class="drawer-body__member__card__private__thumbup__count">
+                          {{ curDrawerData.body.friend_data.thumbs }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-title">个人资料</div>
+                  <QQcard>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'private_nickname',
+                          data: curDrawerData.body.friend_data.nickname,
+                        })
+                      "
+                    >
+                      <span>昵称</span>
+                      <span class="card-desc">{{ curDrawerData.body.friend_data.nickname }}</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'private_user_id',
+                          data: curDrawerData.body.friend_data.user_id,
+                        })
+                      "
+                    >
+                      <span>QQ</span>
+                      <span class="card-desc">{{ curDrawerData.body.friend_data.user_id }}</span>
+                    </div>
+                  </QQcard>
+                  <div
+                    class="chatroom-drawer-footer"
+                    v-if="
+                      curDrawerData.body.friend_data.user_id ==
+                        devStore[devStore.curAdapter].cur_bot_id &&
+                      !devStore[devStore.curAdapter].friend_list.some(
+                        f => f.user_id == devStore[devStore.curAdapter].cur_self_info.user_id
+                      )
+                    "
+                  >
+                    <div class="chatroom-drawer-footer__invite__btn">
+                      <el-button type="primary" @click="handleAddFriend">
+                        <span>加好友</span>
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+                <!-- 群资料 -->
+                <div
+                  v-if="curDrawerData.body.member_type == 'group'"
+                  style="
+                    background-image: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+                    padding-top: 100px;
+                  "
+                >
+                  <div class="drawer-body__member__card" style="border-radius: 16px 16px 0 0">
+                    <div class="drawer-body__member__card__private">
+                      <img
+                        class="drawer-body__member__card__private__avatar"
+                        :src="`https://p.qlogo.cn/gh/${curGroup.group_id}/${curGroup.group_id}/640`"
+                      />
+                      <div class="drawer-body__member__card__private__info">
+                        <div class="drawer-body__member__card__private__name">
+                          {{ curGroup.group_name }}
+                          <div
+                            class="drawer-body__member__card__private__id"
+                            style="margin-top: 10px"
+                          >
+                            {{ curGroupCardData.sumCount }}人 · 群号：{{ curGroup.group_id }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="drawer-body__member__card__private__thumbup">
+                        <svg-icon
+                          name="qrcode"
+                          width="24px"
+                          height="24px"
+                          style="cursor: pointer"
+                          @click=""
+                        />
+                      </div>
+                    </div>
+                    <div class="drawer-body__member__card__group" style="display: block">
+                      <div
+                        style="font-size: 12px; color: #7f7f7f; display: flex; align-items: center"
+                      >
+                        <svg-icon
+                          name="clock"
+                          width="12px"
+                          height="12px"
+                          style="margin-right: 3px"
+                        ></svg-icon>
+                        建群时间: {{ curGroupCardData.createdTime }}
+                      </div>
+                      <div
+                        class="drawer-body__member__car__group__statistics"
+                        style="margin-top: 30px"
+                      >
+                        <GroupStatistics
+                          :title="`活跃 ${curGroupCardData.activeCount} 人`"
+                          icon="Sunrise"
+                          :percentage="
+                            Math.round(
+                              (curGroupCardData.activeCount / curGroupCardData.sumCount) * 100
+                            )
+                          "
+                          color="#EF6244"
+                        />
+                        <GroupStatistics
+                          :title="`女 ${curGroupCardData.femaleCount} 人`"
+                          icon="Female"
+                          :percentage="
+                            Math.round(
+                              (curGroupCardData.femaleCount / curGroupCardData.sumCount) * 100
+                            )
+                          "
+                          color="#E05D9E"
+                        />
+                        <GroupStatistics
+                          :title="`00后 ${curGroupCardData.youngCount} 人`"
+                          icon="User"
+                          :percentage="
+                            Math.round(
+                              (curGroupCardData.youngCount / curGroupCardData.sumCount) * 100
+                            )
+                          "
+                          color="#14D87C"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 群成员资料 -->
+                <div v-if="curDrawerData.body.member_type == 'member'">
+                  <div class="drawer-body__member__card">
+                    <div class="drawer-body__member__card__private">
+                      <img
+                        class="drawer-body__member__card__private__avatar"
+                        :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${curDrawerData.body.member_data.user_id}`"
+                      />
+                      <div class="drawer-body__member__card__private__info">
+                        <div class="drawer-body__member__card__private__name">
+                          {{ curDrawerData.body.member_data.nickname }}
+                          <div class="drawer-body__member__card__private__id">
+                            群昵称：{{ curDrawerData.body.member_data.card }}
+                          </div>
+                          <div class="drawer-body__member__card__private__id">
+                            QQ号：{{ curDrawerData.body.member_data.user_id }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="drawer-body__member__card__private__thumbup">
+                        <svg-icon
+                          name="thumbup"
+                          width="24px"
+                          height="24px"
+                          style="cursor: pointer"
+                          @click="handleThumbup"
+                        />
+                        <span class="drawer-body__member__card__private__thumbup__count">
+                          {{ curDrawerData.body.member_data.thumbs }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-title">个人资料</div>
+                  <QQcard>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'private_sex',
+                          data: curDrawerData.body.member_data.sex,
+                        })
+                      "
+                    >
+                      <span>性别</span>
+                      <span class="card-desc">male | female | unknow</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'private_age',
+                          data: curDrawerData.body.member_data.age,
+                        })
+                      "
+                    >
+                      <span>年龄</span>
+                      <span class="card-desc">{{ curDrawerData.body.member_data.age }}</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'private_area',
+                          data: curDrawerData.body.member_data.area,
+                        })
+                      "
+                    >
+                      <span>所在地</span>
+                      <span class="card-desc">{{ curDrawerData.body.member_data.area }}</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'group_level',
+                          data: curDrawerData.body.member_data.level,
+                        })
+                      "
+                    >
+                      <span>群聊等级</span>
+                      <span class="card-desc">{{ curDrawerData.body.member_data.level }}</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'group_title',
+                          data: curDrawerData.body.member_data.title,
+                        })
+                      "
+                    >
+                      <span>群专属头衔</span>
+                      <span class="card-desc">{{ curDrawerData.body.member_data.title }}</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'group_role',
+                          data: curDrawerData.body.member_data.role,
+                        })
+                      "
+                    >
+                      <span>群聊角色</span>
+                      <span class="card-desc">owner | admin | member | bot</span>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'group_join_time',
+                          data: curDrawerData.body.member_data.join_time,
+                        })
+                      "
+                    >
+                      <span>加群时间</span>
+                      <span class="card-desc">{{ curDrawerData.body.member_data.join_time }}</span>
+                      <!--<el-icon><ArrowRight /></el-icon>-->
+                    </div>
+                    <div class="card-list-divider"></div>
+                    <div
+                      class="card-list-item-flex"
+                      @click="
+                        handleSettingItem({
+                          type: 'group_last_sent_time',
+                          data: curDrawerData.body.member_data.last_sent_time,
+                        })
+                      "
+                    >
+                      <span>最近发言时间</span>
+                      <span class="card-desc">{{
+                        curDrawerData.body.member_data.last_sent_time
+                      }}</span>
+                      <!--<el-icon><ArrowRight /></el-icon>-->
+                    </div>
+                  </QQcard>
+                </div>
+              </div>
+              <!-- 群成员邀请列表 -->
+              <div v-if="curDrawerData.scene == 3">
+                <div
+                  class="message-room-list"
+                  v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
+                  :key="index"
+                >
+                  <div class="chatroom-multicheck-box" style="width: 50px">
+                    <el-icon
+                      class="chatroom-multicheck-icon-checked"
+                      v-if="multicheckIndex[index]"
+                      color="#0099FF"
+                      size="24"
+                      @click="handleCheckFriend(index)"
+                      ><CircleCheckFilled
+                    /></el-icon>
+                    <el-icon
+                      class="chatroom-multicheck-icon-unchecked"
+                      v-if="!multicheckIndex[index]"
+                      color="#C7C7C7"
+                      size="24"
+                      @click="handleCheckFriend(index)"
+                      ><Remove
+                    /></el-icon>
+                  </div>
+                  <img
+                    class="message-room-avatar"
+                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
+                  />
+                  <div class="message-room-info">
+                    <div
+                      class="message-room-info-top"
+                      style="height: 100%; display: flex; align-items: center"
+                    >
+                      <span style="font-size: 14px">{{ row.nickname }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="chatroom-drawer-footer">
+                  <div class="chatroom-drawer-footer__invite__btn">
+                    <el-button
+                      type="primary"
+                      :disabled="isCheckedMembers.length == Object.keys(multicheckIndex).length"
+                      @click="handleSettingItem({ type: 'add-group-member', data: {} })"
+                      >立即邀请
+                      <span v-if="isCheckedMembers.length < Object.keys(multicheckIndex).length">{{
+                        '(' + (Object.keys(multicheckIndex).length - isCheckedMembers.length) + ')'
+                      }}</span>
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+              <!-- 群成员移除列表 -->
+              <div v-if="curDrawerData.scene == 4">
+                <div
+                  class="message-room-list"
+                  v-for="(row, index) in curGroup.member_list"
+                  :key="index"
+                >
+                  <div class="chatroom-multicheck-box" style="width: 50px">
+                    <el-icon
+                      class="chatroom-multicheck-icon-checked"
+                      v-if="multicheckIndex[index]"
+                      color="#0099FF"
+                      size="24"
+                      @click="handleCheckGroupMember(index)"
+                      ><CircleCheckFilled
+                    /></el-icon>
+                    <el-icon
+                      class="chatroom-multicheck-icon-unchecked"
+                      v-if="!multicheckIndex[index]"
+                      color="#C7C7C7"
+                      size="24"
+                      @click="handleCheckGroupMember(index)"
+                      ><Remove
+                    /></el-icon>
+                  </div>
+                  <img
+                    class="message-room-avatar"
+                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
+                  />
+                  <div class="message-room-info">
+                    <div
+                      class="message-room-info-top"
+                      style="height: 100%; display: flex; align-items: center"
+                    >
+                      <span style="font-size: 14px">{{ row.nickname }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="chatroom-drawer-footer">
+                  <div class="chatroom-drawer-footer__invite__btn">
+                    <el-button
+                      type="primary"
+                      :disabled="Object.keys(multicheckIndex).length == 0"
+                      @click="handleSettingItem({ type: 'remove-group-member', data: {} })"
+                      >移除
+                      <span v-if="Object.keys(multicheckIndex).length > 0">{{
+                        '(' + Object.keys(multicheckIndex).length + ')'
+                      }}</span>
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+              <!-- 群/好友选择列表 -->
+              <div v-if="curDrawerData.scene == 5">
+                <div
+                  class="message-room-list"
+                  v-for="(row, index) in devStore[devStore.curAdapter].friend_list"
+                  :key="index"
+                  @click="handleClickGroupOrFriend(row)"
+                >
+                  <img
+                    class="message-room-avatar"
+                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${row.user_id}`"
+                  />
+                  <div class="message-room-info">
+                    <div
+                      class="message-room-info-top"
+                      style="height: 100%; display: flex; align-items: center"
+                    >
+                      <span style="font-size: 14px">{{ row.nickname }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="message-room-list"
+                  v-for="(row, index) in devStore[devStore.curAdapter].group_list"
+                  :key="index"
+                  @click="handleClickGroupOrFriend(row)"
+                >
+                  <img
+                    class="message-room-avatar"
+                    :src="`https://p.qlogo.cn/gh/${row.group_id}/${row.group_id}/640`"
+                  />
+                  <div class="message-room-info">
+                    <div
+                      class="message-room-info-top"
+                      style="height: 100%; display: flex; align-items: center"
+                    >
+                      <span class="message-room-info-top-content">{{ row.group_name }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <!-- at触发时弹出列表 -->
+            <template #atlist v-if="devStore[devStore.curAdapter].cur_message_type == 'group'">
+              <div class="fakeqq-footer__members__list">
+                <div
+                  class="fakeqq-footer__members__list__item"
+                  v-for="(member, memberId) in (curGroup as groupInfoType)?.member_list"
+                  :key="memberId"
+                  @click="
+                    chatWindowRef.inputValue =
+                      chatWindowRef.inputValue.replace('@', '') + `[CQ:at,qq=${member.user_id}]`
+                  "
+                >
+                  <img
+                    class="members-item-avatar"
+                    :src="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${member.user_id}`"
+                  />
+                  <div class="members-item-nickname">
+                    {{ member.card ?? member.nickname }}
+                  </div>
+                </div>
+              </div>
+            </template>
+            <!-- 输入框底部弹出工具栏 -->
+            <template #tools>
+              <!-- 录音 -->
+              <div v-if="curFooterBtn == 'audio'">
+                <RecorderButton @audio-url="handleAudioRecorded" />
+              </div>
+              <!-- qq表情 -->
+              <div v-if="curFooterBtn == 'face'">
+                <div class="face-box">
+                  <el-image
+                    class="face-image"
+                    v-for="face in faceData"
+                    :key="face.QSid"
+                    :src="`/qfaces-static/s${face.QSid}.png`"
+                    @click="chatWindowRef.inputValue += `[CQ:face,id=${face.QSid}]`"
+                  />
+                </div>
+              </div>
+              <!-- 文件上传 -->
+              <div
+                v-if="curFooterBtn == 'file'"
+                :style="{
+                  width: '100%',
+                  height: '160px',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }"
+              >
+                <el-upload
+                  class="fakeqq-footer__uploader"
+                  action="/api/sandbox/upload"
+                  multiple
+                  drag
+                  ref="uploadRef"
+                  v-model:file-list="fileList"
+                  :show-file-list="true"
+                  :on-preview="handleFilePreview"
+                  :on-success="handleUploadSuccess"
+                  :before-upload="handleUpload"
+                  :auto-upload="false"
+                >
+                  <el-icon class="el-icon--upload"><Plus /></el-icon>
+                </el-upload>
+                <el-button
+                  type="primary"
+                  size="default"
+                  @click="confirmUpload"
+                  style="margin-left: 20px"
+                >
+                  确认提交
+                </el-button>
+              </div>
+            </template>
+          </QQWindow>
+          <!-- 合并转发 -->
+          <QQWindow
+            class="chatroom"
+            v-if="devStore.qqScene == 2"
+            :title="curForwardMessages.sender?.nickname"
+            footer_type="none"
+          >
+            <template #chat>
+              <div
+                v-for="(node, nodeId) in curForwardMessages.messages"
+                :key="nodeId"
+                style="display: flex"
+              >
+                <div v-if="node.type == 'node'" style="width: 100%">
+                  <NormalMessage
+                    v-if="
+                      node.data.content.some(
+                        (s: MessageElem) =>
+                          s.type == 'text' ||
+                          s.type == 'at' ||
+                          s.type == 'button' ||
+                          s.type == 'keyboard' ||
+                          s.type == 'markdown' ||
+                          node.data.content.length > 1
+                      )
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                  >
+                    <span v-for="(seg, segId) in node.data?.content">
+                      <span v-if="seg.type == 'at'" style="color: blue"> @{{ seg.data.qq }} </span>
+                      <pre
+                        v-if="seg.type == 'text'"
+                        style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit"
+                        >{{ seg.data.text }}</pre
+                      >
+                      <el-image
+                        v-if="seg.type == 'image'"
+                        :src="seg.data.file"
+                        :preview-src-list="[seg.data.file]"
+                        :initial-index="0"
+                        style="width: 200px"
+                      />
+                      <img
+                        v-if="seg.type == 'face'"
+                        :src="`/qfaces/s${seg.data.id}.gif`"
+                        style="width: 24px"
+                      />
+                      <MarkdownMessage
+                        v-if="seg.type == 'markdown'"
+                        :md-content="seg.data.content.content || '空消息'"
+                        style="width: 300px"
+                      />
+                      <ButtonMessage
+                        v-if="seg.type == 'button' || seg.type == 'keyboard'"
+                        v-model:btn-content="seg.data.content"
+                        style="width: 300px"
+                        @btn-data="handleClickBtnMsg"
+                      />
+                    </span>
+                  </NormalMessage>
+                  <ImageMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'image')
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                    :src="node.data.content[0].data.file"
+                    :src-list="[node.data.content[0].data.file]"
+                    :initial-index="0"
+                    max-width="300px"
+                  />
+                  <ImageMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'face')
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                    :src="`/qfaces/s${node.data.content[0].data.id}.gif`"
+                    max-width="80px"
+                  />
+                  <VoiceMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'record')
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                    :src="node.data.content[0].data.file"
+                    :duration="15"
+                  />
+                  <VideoMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'video')
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                    :src="node.data.content[0].data.file"
+                    max-width="300px"
+                  />
+                  <FileMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'file')
+                    "
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    :name="node.data?.name"
+                    role="member"
+                    role_title="LV1"
+                    :src="node.data.content[0].data.file"
+                    :filename="node.data.content[0].data.name || '未知'"
+                    :filesize="
+                      ((node.data.content[0].data.size || 0) / 1024 / 1024).toFixed(3) + 'MB'
+                    "
+                    fileicon="/sandbox/file.png"
+                  />
+                  <ContactMessage
+                    v-if="
+                      node.data.content.length == 1 &&
+                      node.data.content.some((s: MessageElem) => s.type == 'contact')
+                    "
+                    class="chatroom-forward"
+                    :name="node.data?.name"
+                    :avatar="`https://q1.qlogo.cn/g?b=qq&s=0&nk=${node.data.uin}`"
+                    role="member"
+                    role_title="LV1"
+                    :title="node.data.content[0].data.id"
+                    :id="node.data.content[0].data.id"
+                    :type="node.data.content[0].data.type"
+                  />
+                </div>
+              </div>
+            </template>
+          </QQWindow>
         </template>
-      </QQWindow>
-    </template>
-  </Msglist>
+      </Msglist>
     </div>
   </div>
 </template>

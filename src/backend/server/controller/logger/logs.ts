@@ -53,9 +53,7 @@ export function parseLog(log: string) {
     const detail = match[3] as string;
 
     // 返回提取出的结果，rawDetail 保留 ANSI 颜色，供前端渲染彩色片段
-    const rawDetail = log
-      .replace(/^\[\d+:\d+:\d+\.\d+\]\[[A-Z]+?\]/, '')
-      .replace(/\r$/, '');
+    const rawDetail = log.replace(/^\[\d+:\d+:\d+\.\d+\]\[[A-Z]+?\]/, '').replace(/\r$/, '');
     return { time, level, detail, rawDetail };
   } else {
     // 如果没有匹配到

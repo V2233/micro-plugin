@@ -65,7 +65,10 @@ const usePanelStore = defineStore('Panel', {
     connect() {
       const userStore = useUserStore();
       if (!userStore.token) return;
-      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+      if (
+        socket &&
+        (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)
+      ) {
         return;
       }
 
@@ -157,9 +160,7 @@ const usePanelStore = defineStore('Panel', {
       const protocol = secure ? 'wss:' : 'ws:';
 
       // 开发模式前端由 Vite 提供，WebSocket 直连后端端口
-      const port = import.meta.env.DEV
-        ? userStore.originPort || 23306
-        : window.location.port;
+      const port = import.meta.env.DEV ? userStore.originPort || 23306 : window.location.port;
 
       const authority = port ? `${window.location.hostname}:${port}` : window.location.hostname;
       return `${protocol}//${authority}/micro/webui/panel?token=${encodeURIComponent(token)}`;
@@ -427,9 +428,7 @@ const usePanelStore = defineStore('Panel', {
 
       const current = router.currentRoute.value;
       if (current.path !== '/login') {
-        ElMessage.warning(
-          reason === 'kicked' ? '您已被管理员强制下线' : '登录已过期，请重新登录'
-        );
+        ElMessage.warning(reason === 'kicked' ? '您已被管理员强制下线' : '登录已过期，请重新登录');
         router.replace({
           path: '/login',
           query: { redirect: current.fullPath },

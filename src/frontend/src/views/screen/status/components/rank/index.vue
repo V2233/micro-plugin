@@ -8,11 +8,7 @@
 
       <div class="setting-item">
         <span class="setting-label">自动刷新状态</span>
-        <el-switch
-          v-model="screenStore.settings.isAutoUpdated"
-          size="small"
-          @change="saveConfig"
-        />
+        <el-switch v-model="screenStore.settings.isAutoUpdated" size="small" @change="saveConfig" />
       </div>
 
       <div class="setting-item">

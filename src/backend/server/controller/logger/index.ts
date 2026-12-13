@@ -57,9 +57,7 @@ export function getLogsPayload(id: any, page = 0, size = 50, tail = false) {
     curLog: selectedLog,
     page: p,
     total: lines.filter(line => line.trim()).length,
-    hasMore: fromTail
-      ? lines.length - pageSize * (p + 1) > 0
-      : pageSize * (p + 1) < lines.length,
+    hasMore: fromTail ? lines.length - pageSize * (p + 1) > 0 : pageSize * (p + 1) < lines.length,
   };
 }
 

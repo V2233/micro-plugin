@@ -44,8 +44,7 @@ export function normalizeScreenConfig(config: any): ScreenConfig {
     config?.autoRefresh !== undefined ? config.autoRefresh : config?.isAutoUpdated;
   const rawInterval = config?.interval !== undefined ? config.interval : config?.updateInterval;
 
-  const autoRefresh =
-    rawAutoRefresh === true || rawAutoRefresh === 'true' || rawAutoRefresh === 1;
+  const autoRefresh = rawAutoRefresh === true || rawAutoRefresh === 'true' || rawAutoRefresh === 1;
 
   const intervalNum = Number(rawInterval);
   const interval = Number.isFinite(intervalNum)

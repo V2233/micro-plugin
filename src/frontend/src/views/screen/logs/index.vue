@@ -6,7 +6,10 @@
         <div class="page-subtitle">实时查看 Bot 运行日志，自动跟随最新输出</div>
       </div>
       <div class="head-actions">
-        <span class="live-indicator" :class="{ active: autoRefresh && reachable, offline: !reachable }">
+        <span
+          class="live-indicator"
+          :class="{ active: autoRefresh && reachable, offline: !reachable }"
+        >
           <span class="dot"></span>
           {{ !reachable ? '重连中' : autoRefresh ? '实时' : '已暂停' }}
         </span>
@@ -206,9 +209,7 @@ const color256 = (value: number) => {
 };
 
 const applySgr = (params: string, style: AnsiStyle) => {
-  const codes: number[] = params
-    ? params.split(';').map(part => Number(part) || 0)
-    : [0];
+  const codes: number[] = params ? params.split(';').map(part => Number(part) || 0) : [0];
 
   for (let i = 0; i < codes.length; i++) {
     const code = codes[i] ?? 0;
@@ -272,8 +273,7 @@ const renderSegment = (text: string, style: AnsiStyle, hasContent: boolean) => {
 
   const trimmed = text.trim();
   // 日志开头的 [  stdin  ]、[  Server  ] 这类作用域，按 ANSI 颜色包成和等级标签一致的胶囊
-  const isScope =
-    !hasContent && !!style.color && /^\[[^\]\n]{1,40}\]$/.test(trimmed);
+  const isScope = !hasContent && !!style.color && /^\[[^\]\n]{1,40}\]$/.test(trimmed);
 
   if (isScope) {
     const space = /\s$/.test(text) ? ' ' : '';
@@ -331,8 +331,8 @@ const onScroll = () => {
 };
 
 /**
-   * 应用后端 ws 下发的日志快照
-   */
+ * 应用后端 ws 下发的日志快照
+ */
 const applyLogs = (data: any) => {
   if (!data) return;
 
@@ -356,8 +356,8 @@ const applyLogs = (data: any) => {
 };
 
 /**
-   * 把当前页面配置同步给后端日志订阅
-   */
+ * 把当前页面配置同步给后端日志订阅
+ */
 const syncLogs = () => {
   loading.value = true;
   panelStore.subscribeLogs({

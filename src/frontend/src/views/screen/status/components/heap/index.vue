@@ -63,10 +63,7 @@ const render = () => {
           fontSize: 12,
         },
       },
-      color: [
-        cssVar('--el-color-primary', '#409eff'),
-        cssVar('--el-fill-color', '#f0f2f5'),
-      ],
+      color: [cssVar('--el-color-primary', '#409eff'), cssVar('--el-fill-color', '#f0f2f5')],
       series: [
         {
           type: 'pie',

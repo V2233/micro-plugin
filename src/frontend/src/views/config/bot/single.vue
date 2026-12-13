@@ -8,12 +8,7 @@
         style="width: 100%"
         @change="$emit('update:cfg', cfgData)"
       >
-        <el-option
-          v-for="level in logLevels"
-          :key="level"
-          :label="level"
-          :value="level"
-        />
+        <el-option v-for="level in logLevels" :key="level" :label="level" :value="level" />
       </el-select>
       <el-input
         v-else-if="item.type == 'string'"

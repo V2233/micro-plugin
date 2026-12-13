@@ -23,7 +23,10 @@ const cssVar = (name: string, fallback: string) => {
 
 const withAlpha = (color: string, alpha: number) => {
   if (!color.startsWith('#')) return color;
-  const hex = color.length === 4 ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}` : color;
+  const hex =
+    color.length === 4
+      ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
+      : color;
   return `${hex}${Math.round(alpha * 255)
     .toString(16)
     .padStart(2, '0')}`;

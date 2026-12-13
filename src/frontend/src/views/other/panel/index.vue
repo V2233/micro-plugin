@@ -88,12 +88,7 @@
           <div class="setting-label">暗黑模式</div>
           <div class="setting-desc">切换浅色 / 深色外观，设置会保存在当前浏览器</div>
         </div>
-        <el-switch
-          v-model="isDark"
-          inline-prompt
-          active-icon="MoonNight"
-          inactive-icon="Sunny"
-        />
+        <el-switch v-model="isDark" inline-prompt active-icon="MoonNight" inactive-icon="Sunny" />
       </div>
     </el-card>
   </div>

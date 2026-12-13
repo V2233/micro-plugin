@@ -8,11 +8,7 @@
     </template>
 
     <div class="msg-list" ref="scrollContainer">
-      <el-empty
-        v-if="!msgQueue.length"
-        description="等待消息接收…"
-        :image-size="72"
-      />
+      <el-empty v-if="!msgQueue.length" description="等待消息接收…" :image-size="72" />
 
       <div class="msg-item" v-for="(e, index) in msgQueue" :key="index">
         <div class="msg-meta">

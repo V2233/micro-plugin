@@ -1,0 +1,1 @@
+import{ae as e}from"./index-BTslCH6Y.js";const t=localStorage.getItem("THEME"),o=localStorage.getItem("THEME_COLOR")||"",a=e("SettingStore",{state:()=>({foldMode:2,refresh:!1,theme:t??(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),themeColor:o,globalTerminal:{running:!1,visible:!1}})});export{a as u};

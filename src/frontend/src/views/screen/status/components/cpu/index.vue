@@ -1,8 +1,6 @@
 <template>
   <StatCard title="CPU 占用">
-    <template #desc>
-      {{ cpuData?.info?.[0] }} · {{ cpuData?.info?.[1] }}
-    </template>
+    <template #desc> {{ cpuData?.info?.[0] }} · {{ cpuData?.info?.[1] }} </template>
     <div class="chart" ref="chartEl"></div>
     <div class="chart-foot">{{ cpuData?.info?.[2] || '暂未获取到 CPU 信息' }}</div>
   </StatCard>
@@ -25,7 +23,10 @@ const cssVar = (name: string, fallback: string) => {
 
 const withAlpha = (color: string, alpha: number) => {
   if (!color.startsWith('#')) return color;
-  const hex = color.length === 4 ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}` : color;
+  const hex =
+    color.length === 4
+      ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
+      : color;
   return `${hex}${Math.round(alpha * 255)
     .toString(16)
     .padStart(2, '0')}`;

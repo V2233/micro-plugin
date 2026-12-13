@@ -143,14 +143,8 @@ class PanelManager {
         const data = msg.data || {};
         client.logs = {
           id: String(data.id ?? '0'),
-          size: Math.max(
-            LOG_SIZE_MIN,
-            Math.min(LOG_SIZE_MAX, Number(data.size) || 200)
-          ),
-          interval: Math.max(
-            0,
-            Math.min(LOG_INTERVAL_MAX, Number(data.interval ?? 3))
-          ),
+          size: Math.max(LOG_SIZE_MIN, Math.min(LOG_SIZE_MAX, Number(data.size) || 200)),
+          interval: Math.max(0, Math.min(LOG_INTERVAL_MAX, Number(data.interval ?? 3))),
           requestId: Number(data.requestId) || 0,
           lastPushAt: 0,
         };
@@ -409,7 +403,9 @@ class PanelManager {
     const raw = Array.isArray(forwarded)
       ? forwarded[0]
       : forwarded?.split(',')[0] || req.socket.remoteAddress || '';
-    return String(raw).replace(/^::ffff:/, '').trim();
+    return String(raw)
+      .replace(/^::ffff:/, '')
+      .trim();
   }
 
   private parseUserAgent(ua: string) {
